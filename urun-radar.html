@@ -1,0 +1,2642 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ürün Radar — Masrafsız Tedarik Paneli</title>
+<style>
+  :root{
+    --bg:#111113;
+    --card:#1e1e1e;
+    --card-hover:#242426;
+    --border:#2c2c2f;
+    --blue:#3b82f6;
+    --blue-soft:rgba(59,130,246,.12);
+    --green:#10b981;
+    --green-soft:rgba(16,185,129,.12);
+    --amber:#f59e0b;
+    --amber-soft:rgba(245,158,11,.12);
+    --red:#ef4444;
+    --purple:#a855f7;
+    --text:#eceef1;
+    --text-dim:#9a9ca6;
+    --text-faint:#5f6169;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Arial,sans-serif;
+    display:flex;min-height:100vh;
+  }
+
+  /* ---------- SIDEBAR ---------- */
+  .sidebar{
+    width:230px;flex-shrink:0;background:#0c0c0e;border-right:1px solid var(--border);
+    padding:22px 14px;position:sticky;top:0;height:100vh;overflow-y:auto;
+  }
+  .logo{display:flex;align-items:center;gap:9px;padding:0 8px 22px;}
+  .logo .sq{width:9px;height:9px;border-radius:2px;background:var(--blue);box-shadow:0 0 10px var(--blue);}
+  .logo span{font-size:14px;font-weight:700;letter-spacing:.04em;}
+  .grp{margin-bottom:18px;}
+  .grp-title{
+    font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--text-faint);
+    padding:0 10px 8px;font-weight:700;
+  }
+  .navitem{
+    display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:8px;
+    font-size:13.5px;color:var(--text-dim);cursor:pointer;margin-bottom:2px;
+    border:1px solid transparent;transition:background .12s,color .12s;
+  }
+  .navitem:hover{background:var(--card);color:var(--text);}
+  .navitem.active{background:var(--blue-soft);color:var(--blue);border-color:rgba(59,130,246,.25);font-weight:600;}
+  .navitem .ic{width:16px;text-align:center;font-size:14px;}
+
+  /* ---------- MAIN ---------- */
+  main{flex:1;padding:30px 34px 60px;max-width:1360px;margin:0 auto;}
+  .page{display:none;}
+  .page.active{display:block;}
+  h1.pagetitle{font-size:19px;font-weight:700;margin-bottom:4px;}
+  p.pagesub{font-size:13px;color:var(--text-faint);margin-bottom:22px;}
+
+  .btn{
+    background:var(--blue);color:#fff;border:none;padding:12px 18px;border-radius:9px;
+    font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:opacity .12s;
+  }
+  .btn:hover{opacity:.88;}
+  .btn.ghost{background:transparent;border:1px solid var(--border);color:var(--text-dim);}
+  .btn.ghost:hover{border-color:var(--blue);color:var(--blue);}
+  .btn.sm{padding:8px 12px;font-size:12px;}
+
+  .note{
+    font-size:12px;color:var(--text-faint);background:var(--card);border:1px solid var(--border);
+    border-left:3px solid var(--blue);border-radius:6px;padding:10px 13px;margin-bottom:22px;line-height:1.5;
+  }
+
+  /* ---------- PAZAR TREND DASHBOARD ---------- */
+  .trend-wrap{margin-bottom:32px;}
+  .section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;}
+  .section-head h2{font-size:14.5px;font-weight:700;}
+  .badge-tag{
+    display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;
+    padding:3px 9px;border-radius:99px;margin-left:8px;vertical-align:middle;
+  }
+  .trend-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;}
+  .trend-card{
+    background:var(--card);border:1px solid var(--border);border-radius:12px;padding:15px 16px;
+    display:flex;flex-direction:column;gap:7px;transition:border-color .12s;
+  }
+  .trend-card:hover{border-color:var(--blue);}
+  .trend-card .trow{display:flex;justify-content:space-between;align-items:center;}
+  .trend-card .ticon{font-size:19px;}
+  .trend-card .tname{font-size:13px;font-weight:700;}
+  .trend-card .tbadge{font-size:9.5px;font-weight:700;padding:3px 8px;border-radius:99px;white-space:nowrap;}
+  .tbadge.hot{background:var(--green-soft);color:var(--green);}
+  .tbadge.steady{background:var(--blue-soft);color:var(--blue);}
+  .trend-card .texamples{font-size:11px;color:var(--text-faint);line-height:1.5;}
+  .trend-card .texamples b{color:var(--text-dim);}
+
+  /* ---------- KÂR × REKABET SCATTER ---------- */
+  .scatter-wrap{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:22px;}
+  .scatter-title{font-size:13px;font-weight:700;margin-bottom:10px;}
+  .scatter-bubble{cursor:pointer;transition:opacity .15s;}
+  .scatter-bubble:hover{opacity:.8;}
+
+  /* ---------- SANA UYGUN ÜRÜNÜ BUL (WIZARD) ---------- */
+  .wizard-wrap{
+    background:linear-gradient(145deg, var(--card), #201f26);border:1px solid var(--border);
+    border-radius:12px;padding:18px 20px;margin-bottom:22px;
+  }
+  .wizard-q{margin-bottom:14px;}
+  .wizard-qtitle{font-size:12px;font-weight:700;color:var(--text-dim);margin-bottom:8px;}
+  .wizard-chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .wizard-chip{
+    background:var(--bg);border:1px solid var(--border);border-radius:99px;padding:8px 14px;
+    font-size:12px;color:var(--text-dim);cursor:pointer;transition:all .12s;
+  }
+  .wizard-chip:hover{border-color:var(--blue);color:var(--text);}
+  .wizard-chip.picked{background:var(--blue-soft);border-color:var(--blue);color:var(--blue);font-weight:700;}
+  .wizard-result{
+    margin-top:8px;background:var(--bg);border:1px dashed var(--border);border-radius:10px;
+    padding:14px 16px;font-size:12.5px;color:var(--text-faint);line-height:1.6;
+  }
+  .wizard-result.filled{border:1px solid rgba(16,185,129,.35);background:var(--green-soft);color:var(--text);}
+  .wizard-result .wr-title{font-size:14px;font-weight:800;color:var(--green);margin-bottom:6px;}
+  .wizard-result .wr-reason{font-size:11.5px;color:var(--text-dim);margin:2px 0;}
+  .wizard-result button{margin-top:10px;}
+
+  /* ---------- TREND SIRALAMA GRAFİĞİ ---------- */
+  .trank-wrap{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:16px;}
+  .trank-row{display:grid;grid-template-columns:16px 20px 150px 1fr 28px;align-items:center;gap:10px;padding:6px 0;cursor:pointer;}
+  .trank-rank{font-size:10.5px;color:var(--text-faint);font-weight:700;}
+  .trank-icon{font-size:14px;}
+  .trank-name{font-size:11.5px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .trank-track{height:8px;background:var(--bg);border-radius:99px;overflow:hidden;}
+  .trank-fill{height:100%;border-radius:99px;background:var(--blue);}
+  .trank-fill.hot{background:var(--green);}
+  .trank-score{font-size:10.5px;color:var(--text-faint);text-align:right;font-weight:700;}
+
+  /* ---------- CANLI TARAMA SONUÇLARI ---------- */
+  .ls-cat-block{margin-bottom:18px;}
+  .ls-cat-title{font-size:12px;font-weight:700;color:var(--text-dim);margin-bottom:8px;}
+  .ls-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;}
+  .ls-card{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;text-decoration:none;color:var(--text);display:block;transition:border-color .12s;}
+  .ls-card:hover{border-color:var(--red);}
+  .ls-card img{width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--bg);}
+  .ls-card .ls-body{padding:10px 12px;}
+  .ls-card .ls-title{font-size:11.5px;line-height:1.4;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .ls-card .ls-price{font-size:14px;font-weight:800;color:var(--green);}
+  .ls-empty-cat{font-size:11px;color:var(--text-faint);padding:10px;border:1px dashed var(--border);border-radius:8px;}
+  @media(max-width:700px){
+    .trank-row{grid-template-columns:14px 18px 90px 1fr 24px;gap:6px;}
+    .trank-name{font-size:10.5px;}
+  }
+
+  /* ---------- TOP 5 FIRSAT KARTLARI ---------- */
+  .top5-list{display:flex;flex-direction:column;gap:16px;}
+  .opp-card{
+    background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px 22px;
+    display:grid;grid-template-columns:64px 1fr;gap:18px;transition:border-color .12s;
+  }
+  .opp-card:hover{border-color:var(--blue);}
+  .opp-rank{
+    width:64px;height:64px;border-radius:50%;background:var(--bg);border:2px solid var(--border);
+    display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:var(--text-faint);
+  }
+  .opp-rank.r1{border-color:#eab308;color:#eab308;}
+  .opp-rank.r2{border-color:#9ca3af;color:#9ca3af;}
+  .opp-rank.r3{border-color:#b45309;color:#b45309;}
+  .opp-body{min-width:0;}
+  .opp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:6px;}
+  .opp-title{display:flex;align-items:center;gap:9px;}
+  .opp-title .emoji{font-size:22px;}
+  .opp-title h3{font-size:16px;font-weight:700;}
+  .opp-cat{font-size:11px;color:var(--blue);text-transform:uppercase;letter-spacing:.03em;font-weight:600;margin-top:2px;}
+  .opp-badges{display:flex;gap:6px;flex-wrap:wrap;}
+  .opp-badge{font-size:10px;font-weight:700;padding:4px 9px;border-radius:99px;white-space:nowrap;}
+  .opp-badge.margin{background:var(--green-soft);color:var(--green);}
+  .opp-badge.comp-low{background:var(--green-soft);color:var(--green);}
+  .opp-badge.comp-mid{background:var(--amber-soft);color:var(--amber);}
+  .opp-badge.comp-high{background:rgba(239,68,68,.12);color:var(--red);}
+
+  .opp-price-row{display:flex;gap:22px;margin:12px 0 14px;flex-wrap:wrap;}
+  .opp-price-item .lbl{font-size:10.5px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.03em;margin-bottom:3px;}
+  .opp-price-item .val{font-size:15px;font-weight:800;}
+  .opp-price-item.sell .val{color:var(--text);}
+  .opp-price-item.cost .val{color:var(--text-dim);}
+  .opp-price-item.profit .val{color:var(--green);}
+
+  .live-badge{
+    display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;
+    padding:3px 9px;border-radius:99px;white-space:nowrap;background:var(--bg);
+    border:1px solid var(--border);color:var(--text-faint);cursor:pointer;
+  }
+  .live-badge.ok{color:var(--green);border-color:rgba(16,185,129,.3);}
+  .live-badge.fail{color:var(--text-faint);}
+  .live-badge.checking{color:var(--blue);}
+
+  .ai-note{
+    background:var(--green-soft);border:1px solid rgba(16,185,129,.25);border-radius:10px;
+    padding:11px 14px;font-size:12px;color:var(--text);line-height:1.55;margin-bottom:14px;
+  }
+  .ai-note b{color:var(--green);}
+
+  .ship-line{font-size:11px;color:var(--text-faint);margin-top:4px;}
+  .ship-line b{color:var(--text-dim);}
+
+  .source-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+  .source-box{
+    background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px 14px;
+  }
+  .source-box .shead{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;margin-bottom:6px;}
+  .source-box.global .shead{color:var(--blue);}
+  .source-box.local .shead{color:var(--purple);}
+  .source-box .sline{font-size:11.5px;color:var(--text-dim);line-height:1.6;}
+  .source-box .sline b{color:var(--text);}
+  .source-box .scontact{margin-top:6px;font-size:11.5px;}
+  .source-box .scontact a{color:var(--blue);text-decoration:none;font-weight:700;}
+  .source-box.unavailable{opacity:.75;}
+
+  .opp-actions{display:flex;gap:8px;flex-wrap:wrap;}
+
+  @media(max-width:760px){
+    .opp-card{grid-template-columns:1fr;}
+    .opp-rank{width:44px;height:44px;font-size:18px;}
+    .source-grid{grid-template-columns:1fr;}
+  }
+
+  /* ---------- TOP5 İKİ SÜTUNLU DÜZEN + SAĞ RAIL ---------- */
+  .top5-layout{display:grid;grid-template-columns:1fr 300px;gap:24px;align-items:start;}
+  .rail{display:flex;flex-direction:column;gap:16px;position:sticky;top:30px;}
+  .rail-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 17px;}
+  .rail-card h4{font-size:12.5px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+  .rate-display{font-size:24px;font-weight:800;color:var(--green);margin-bottom:3px;}
+  .rate-sub{font-size:10.5px;color:var(--text-faint);margin-bottom:10px;}
+  .checklist-item{
+    display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--text-dim);
+    padding:6px 0;border-bottom:1px solid var(--border);cursor:pointer;
+  }
+  .checklist-item:last-child{border-bottom:none;}
+  .checklist-item input{margin-top:2px;accent-color:var(--green);cursor:pointer;}
+  .checklist-item.done span{color:var(--text-faint);text-decoration:line-through;}
+  .checklist-progress{font-size:10.5px;color:var(--text-faint);margin-top:8px;}
+  .comm-row{display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-dim);padding:6px 0;border-bottom:1px solid var(--border);}
+  .comm-row:last-child{border-bottom:none;}
+  .comm-row b{color:var(--text);}
+  .comm-level{font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:99px;}
+  .comm-level.low{background:var(--green-soft);color:var(--green);}
+  .comm-level.mid{background:var(--amber-soft);color:var(--amber);}
+  .comm-level.high{background:rgba(239,68,68,.12);color:var(--red);}
+  .notes-area{
+    width:100%;min-height:100px;background:var(--bg);border:1px solid var(--border);color:var(--text);
+    border-radius:8px;padding:10px;font-size:12px;font-family:inherit;resize:vertical;outline:none;
+  }
+  .notes-area:focus{border-color:var(--blue);}
+  .landed-item .val{color:var(--green);font-size:14px;}
+  .landed-hint{font-size:10px;color:var(--text-faint);margin-top:2px;}
+
+  .margin-calc{display:flex;flex-direction:column;gap:9px;margin-bottom:12px;}
+  .mc-field label{display:block;font-size:10px;color:var(--text-faint);margin-bottom:4px;}
+  .mc-field input, .mc-field select{
+    width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);
+    padding:8px 10px;border-radius:7px;font-size:12.5px;outline:none;
+  }
+  .mc-field input:focus, .mc-field select:focus{border-color:var(--blue);}
+  .mc-result{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:12px;font-size:11.5px;color:var(--text-faint);}
+  .mc-result.filled{border-color:rgba(16,185,129,.3);}
+  .mc-row{display:flex;justify-content:space-between;padding:3px 0;color:var(--text-dim);}
+  .mc-row b{color:var(--text);}
+  .mc-final{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);}
+  .mc-final .lbl{font-size:11px;color:var(--text-dim);}
+  .mc-final .val{font-size:19px;font-weight:800;}
+  .mc-final .val.pos{color:var(--green);}
+  .mc-final .val.neg{color:var(--red);}
+
+  .comm-chart{display:flex;flex-direction:column;gap:11px;}
+  .comm-bar-row .clbl{display:flex;justify-content:space-between;font-size:11px;color:var(--text-dim);margin-bottom:4px;}
+  .comm-bar-row .clbl b{color:var(--text);font-weight:600;}
+  .comm-track{height:7px;background:var(--bg);border-radius:99px;overflow:hidden;}
+  .comm-fill{height:100%;border-radius:99px;}
+  .comm-fill.low{background:var(--green);}
+  .comm-fill.mid{background:var(--amber);}
+  .comm-fill.high{background:var(--red);}
+
+  @media(max-width:980px){
+    .top5-layout{grid-template-columns:1fr;}
+    .rail{position:static;}
+  }
+
+  .lst-score-circle{
+    width:90px;height:90px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    flex-direction:column;margin:0 auto 16px;border:4px solid var(--border);
+  }
+  .lst-score-circle .num{font-size:26px;font-weight:800;line-height:1;}
+  .lst-score-circle .den{font-size:10px;color:var(--text-faint);}
+  .lst-criteria-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px;}
+  .lst-criteria-row:last-child{border-bottom:none;}
+  .lst-criteria-row .status{font-size:14px;flex-shrink:0;}
+  .lst-criteria-row .txt{flex:1;color:var(--text-dim);}
+  .lst-criteria-row .txt b{color:var(--text);}
+  .kw-chip{
+    background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:10px 12px;
+    font-size:12.5px;color:var(--text);cursor:pointer;transition:border-color .12s;
+  }
+  .kw-chip:hover{border-color:var(--blue);}
+
+  /* ---------- FİYAT KARŞILAŞTIR ---------- */
+  .pc-alert{
+    border-radius:10px;padding:14px 16px;margin-bottom:16px;font-size:13px;font-weight:600;line-height:1.5;
+  }
+  .pc-alert.warn{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:#fca5a5;}
+  .pc-alert.ok{background:var(--green-soft);border:1px solid rgba(16,185,129,.3);color:var(--green);}
+  .pc-row{
+    display:grid;grid-template-columns:28px 1fr auto auto auto;gap:12px;align-items:center;
+    padding:12px 4px;border-bottom:1px solid var(--border);font-size:13px;
+  }
+  .pc-row:last-child{border-bottom:none;}
+  .pc-row .pc-status{font-size:16px;text-align:center;}
+  .pc-row .pc-platform{font-weight:700;color:var(--text);}
+  .pc-row .pc-checking{font-size:11px;color:var(--text-faint);}
+  .pc-row .pc-price{font-weight:800;font-size:14px;}
+  .pc-row .pc-price.cheaper{color:var(--red);}
+  .pc-row .pc-price.pricier{color:var(--green);}
+  .pc-row .pc-price.na{color:var(--text-faint);font-weight:600;font-size:11.5px;}
+  .pc-row .pc-diff{font-size:11px;color:var(--text-faint);white-space:nowrap;}
+  .pc-row a.pc-link{
+    background:transparent;border:1px solid var(--border);color:var(--blue);text-decoration:none;
+    font-size:11px;font-weight:600;padding:6px 10px;border-radius:7px;white-space:nowrap;
+  }
+  .pc-row a.pc-link:hover{border-color:var(--blue);}
+  @media(max-width:700px){
+    .pc-row{grid-template-columns:20px 1fr;grid-template-areas:"status platform" ". price" ". diff" ". link";row-gap:4px;}
+  }
+
+  /* ---------- MEVSİMSELLİK MİNİ GRAFİK ---------- */
+  .season-chart{display:flex;align-items:flex-end;gap:2px;height:34px;margin:6px 0 3px;}
+  .season-bar{flex:1;background:var(--blue);border-radius:2px 2px 0 0;opacity:.55;min-height:2px;}
+  .season-bar.peak{opacity:1;background:var(--green);}
+  .season-labels{display:flex;justify-content:space-between;font-size:8px;color:var(--text-faint);}
+
+  /* ---------- MODAL ---------- */
+  .modal-overlay{
+    display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;
+    align-items:center;justify-content:center;padding:20px;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal-box{
+    background:var(--card);border:1px solid var(--border);border-radius:14px;
+    width:100%;max-width:560px;max-height:85vh;overflow-y:auto;padding:22px 24px;
+    box-sizing:border-box;
+  }
+  .modal-box.wide{max-width:700px;}
+  .modal-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;gap:12px;}
+  .modal-head h3{font-size:17px;font-weight:700;line-height:1.35;}
+  .modal-head p{font-size:12.5px;color:var(--text-faint);margin-top:5px;line-height:1.5;}
+  .modal-close{
+    background:transparent;border:1px solid var(--border);color:var(--text-dim);width:28px;height:28px;
+    border-radius:8px;cursor:pointer;font-size:14px;flex-shrink:0;
+  }
+  .modal-close:hover{border-color:var(--red);color:var(--red);}
+
+  .marketlinks{display:flex;flex-direction:column;gap:12px;margin-top:8px;}
+  .marketlink{
+    display:block;background:var(--bg);border:1px solid var(--border);border-radius:10px;
+    padding:16px 18px;color:var(--text);text-decoration:none;transition:border-color .12s;
+  }
+  .marketlink:hover{border-color:var(--blue);}
+  .marketlink .arrow{color:var(--blue);font-size:15px;flex-shrink:0;}
+  .marketlink.detailed .ml-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:10px;}
+  .marketlink.detailed .ml-name{font-size:15px;font-weight:700;}
+  .marketlink.detailed .ml-desc{font-size:12.5px;color:var(--text-dim);line-height:1.6;margin-bottom:11px;}
+  .marketlink.detailed .ml-tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px;}
+  .marketlink.detailed .ml-tag{
+    display:inline-block;font-size:11px;color:var(--text-dim);background:var(--card);
+    border:1px solid var(--border);border-radius:99px;padding:5px 11px;line-height:1.4;white-space:normal;
+  }
+  .marketlink.detailed .ml-badge{
+    font-size:11.5px;font-weight:700;color:var(--green);background:var(--green-soft);
+    display:inline-block;padding:5px 11px;border-radius:7px;margin-top:3px;
+  }
+  @media(max-width:600px){
+    .modal-overlay{padding:10px;}
+    .modal-box{padding:18px 16px;max-height:90vh;}
+    .marketlink{padding:14px;}
+    .marketlink.detailed .ml-head{flex-wrap:wrap;}
+  }
+
+  /* ---------- IZMIR PAGE ---------- */
+  .izmir-layout{display:flex;flex-direction:column;gap:18px;}
+  .izmir-bottom{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:start;}
+  .map-box{
+    background:var(--card);border:1px solid var(--border);border-radius:12px;
+    width:100%;aspect-ratio:440/150;position:relative;overflow:hidden;
+  }
+  .city-filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;}
+  .city-chip{
+    background:var(--card);border:1px solid var(--border);color:var(--text-dim);
+    padding:7px 14px;border-radius:99px;font-size:12px;font-weight:600;cursor:pointer;transition:all .12s;
+  }
+  .city-chip:hover{border-color:var(--blue);}
+  .city-chip.active{background:var(--blue-soft);color:var(--blue);border-color:rgba(59,130,246,.3);}
+  .map-box svg{width:100%;height:100%;}
+  .pin{
+    position:absolute;width:11px;height:11px;border-radius:50%;border:2px solid #0c0c0e;
+    box-shadow:0 0 0 2px currentColor;cursor:pointer;
+  }
+  .pin-label{
+    position:absolute;font-size:9.5px;color:var(--text-dim);white-space:nowrap;transform:translate(10px,-3px);
+  }
+  .dropzone{
+    margin-top:14px;background:var(--card);border:2px dashed var(--border);border-radius:12px;
+    padding:16px;min-height:110px;font-size:12px;color:var(--text-faint);
+  }
+  .dropzone.over{border-color:var(--green);background:var(--green-soft);color:var(--green);}
+  .dropzone h4{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-faint);margin-bottom:8px;}
+  .dz-chip{
+    display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);
+    border-radius:99px;padding:5px 11px;font-size:11.5px;color:var(--text);margin:3px 4px 0 0;
+  }
+  .dz-table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:4px;}
+  .dz-table th{text-align:left;padding:7px 8px;font-size:9.5px;text-transform:uppercase;color:var(--text-faint);border-bottom:1px solid var(--border);}
+  .dz-table td{padding:8px 8px;border-bottom:1px solid var(--border);color:var(--text-dim);}
+  .dz-table tr.cheapest td{color:var(--text);background:var(--green-soft);}
+  .dz-table tr.cheapest td:first-child{border-radius:6px 0 0 6px;}
+  .dz-table tr.cheapest td:last-child{border-radius:0 6px 6px 0;}
+  .dz-table td a{color:var(--blue);text-decoration:none;font-weight:700;}
+  .dz-remove{cursor:pointer;color:var(--text-faint);font-weight:700;}
+  .dz-remove:hover{color:var(--red);}
+  .dz-summary{font-size:11px;color:var(--green);margin-top:8px;font-weight:600;}
+  .wcard-list{display:flex;flex-direction:column;gap:12px;}
+  .wcard{
+    background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;
+    display:flex;gap:14px;align-items:center;cursor:grab;transition:border-color .12s;
+  }
+  .wcard:hover{border-color:var(--blue);}
+  .wcard:active{cursor:grabbing;}
+  .wcard .thumb{
+    width:56px;height:56px;border-radius:9px;background:#151517;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;font-size:22px;border:1px solid var(--border);
+  }
+  .wcard .info{flex:1;min-width:0;}
+  .wcard .info h4{font-size:13.5px;font-weight:700;margin-bottom:3px;}
+  .wcard .info .meta{font-size:11.5px;color:var(--text-faint);margin-bottom:5px;}
+  .wcard .tags{display:flex;gap:5px;flex-wrap:wrap;}
+  .tag{background:var(--blue-soft);color:var(--blue);font-size:10px;padding:2px 8px;border-radius:99px;font-weight:600;}
+  .wcard .contact{font-size:11px;color:var(--text-dim);white-space:nowrap;text-align:right;}
+
+  /* ---------- CUSTOMS CALCULATOR ---------- */
+  .calc-wrap{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;}
+  .calc-form{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:12px;color:var(--text-dim);margin-bottom:7px;font-weight:600;}
+  .field input, .field select{
+    width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);
+    padding:11px 12px;border-radius:8px;font-size:13.5px;outline:none;
+  }
+  .field input:focus, .field select:focus{border-color:var(--blue);}
+  .result-box{
+    background:var(--card);border:1px solid var(--border);border-radius:12px;padding:22px;
+    min-height:260px;display:flex;flex-direction:column;justify-content:center;
+  }
+  .result-box.empty-state{align-items:center;text-align:center;color:var(--text-faint);font-size:13px;}
+  .breakdown-row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text-dim);padding:7px 0;border-bottom:1px solid var(--border);}
+  .breakdown-row.total{border-bottom:none;padding-top:14px;}
+  .breakdown-row.total span:last-child{font-size:22px;font-weight:800;color:var(--green);}
+  .breakdown-row b{color:var(--text);}
+
+  @media(max-width:900px){
+    body{flex-direction:column;}
+    .sidebar{width:100%;height:auto;position:relative;border-right:none;border-bottom:1px solid var(--border);}
+    .izmir-bottom, .calc-wrap{grid-template-columns:1fr;}
+    main{padding:22px 16px 50px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ SIDEBAR ============ -->
+<div class="sidebar">
+  <div class="logo"><div class="sq"></div><span>ÜRÜN RADAR</span></div>
+
+  <div class="grp">
+    <div class="grp-title">Ürün Radar</div>
+    <div class="navitem active" data-page="page-top5"><span class="ic">🏆</span> Top 5 Fırsat</div>
+  </div>
+
+  <div class="grp">
+    <div class="grp-title">Tedarik Kaynakları</div>
+    <div class="navitem" data-page="page-izmir"><span class="ic">📍</span> Türkiye Toptancıları</div>
+    <div class="navitem" data-page="page-customs"><span class="ic">🧮</span> Global Gümrük Hesapla</div>
+  </div>
+
+  <div class="grp">
+    <div class="grp-title">Araçlar</div>
+    <div class="navitem" data-page="page-listing"><span class="ic">📝</span> Listing Optimize Et</div>
+    <div class="navitem" data-page="page-pricecheck"><span class="ic">💰</span> Fiyat Karşılaştır</div>
+  </div>
+</div>
+
+<!-- ============ MAIN ============ -->
+<main>
+
+  <!-- ---------- PAGE 1: TOP 5 FIRSAT ---------- -->
+  <section class="page active" id="page-top5">
+    <h1 class="pagetitle">Top 5 Fırsat Ürünü</h1>
+    <p class="pagesub">Nereden ucuza tedarik edip nerede satabileceğini gösteren, hazır seçilmiş 5 ürün fikri.</p>
+
+    <div class="note">
+      <b>Not:</b> Buradaki 5 ürün ve fiyat aralıkları 2026 Türkiye e-ticaret pazar trend raporlarına ve
+      gerçek İzmir toptancı verilerine dayanan <b>editoryal bir seçki</b>dir — canlı, anlık pazaryeri
+      taraması değildir (tarayıcıdan bunu güvenilir şekilde otomatikleştirmek mümkün değil, bir önceki
+      denemede gördüğün gibi). Fiyatlar kabaca aralıklardır; asıl tedarik fiyatını "Tedarik Ara" ile
+      açılan gerçek arama sonuçlarından ya da İzmir'deki toptancıyı arayarak teyit etmelisin.
+    </div>
+
+    <div class="top5-layout">
+      <div>
+        <div class="trend-wrap">
+          <div class="section-head">
+            <h2>Türkiye E-Ticaret Pazar Trendi <span class="badge-tag" style="background:var(--blue-soft);color:var(--blue);">📊 Genel pazar verisi</span></h2>
+            <span style="font-size:11px;color:var(--text-faint);">2026 sektör raporlarına dayalı özet</span>
+          </div>
+          <div class="trank-wrap" id="trendRankChart"></div>
+          <div class="trend-grid" id="trendGrid"></div>
+        </div>
+
+        <div class="section-head">
+          <h2>Top 5 Fırsat <span class="badge-tag" style="background:var(--green-soft);color:var(--green);">🏆 Editoryal seçki</span></h2>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span id="lastCheckLabel" style="font-size:11px;color:var(--text-faint);">Henüz güncellenmedi</span>
+            <button class="btn ghost sm" id="refreshBtn">🔄 Verileri Güncelle</button>
+          </div>
+        </div>
+        <div class="note" style="margin-top:0;">
+          <b>Neden bu liste "Türkiye'de o an en çok satılan ürün" verisini otomatik çekmiyor:</b>
+          Bunu araştırdım — Trendyol/Hepsiburada/N11'in API'leri gerçekten ücretsiz, ama sadece <b>kayıtlı
+          satıcılar için</b> ve sadece <b>kendi mağazanın</b> sipariş/stok verisini gösteriyor; platform
+          genelinde "en çok satan" listesini veren herkese açık, ücretsiz bir API hiçbirinde yok (bu bilgi
+          şirket içi/ticari, satılan bir veri). Bunu olduğundan farklı gösteren bir şey kurmak istemedim.
+          Bunun yerine "Güncelle" gerçekten iki şeyi yapıyor: (1) canlı USD/TRY kuru çekip her kartın "Kapı
+          Teslim Tahmini"ni yeniden hesaplıyor, (2) <b>bugünün gerçek takvim ayını</b> her ürünün mevsimsellik
+          verisiyle karşılaştırıp kur+mevsim birlikte değiştiğinde kategori içi ürünü otomatik değiştiriyor
+          (aşağıda göreceksin) — ikisi de gerçek, hesaplanan, canlı girdilere dayanıyor. Trendyol'da fiyat
+          yakalama denemesi de duruyor ama neredeyse hiç başarılı olmuyor (JS ile yüklendiği için), başarısız
+          olursa sessizce "statik tahmin" der. Eğer kendi Trendyol/Hepsiburada satıcı hesabın varsa ve kendi
+          mağazanın gerçek satış verisini bu panele bağlamak istersen, söyle — o gerçekten yapılabilir bir şey.
+        </div>
+
+        <div class="wizard-wrap">
+          <div class="scatter-title">🧭 Sana Uygun Ürünü Bul <span style="font-weight:400;color:var(--text-faint);">— 3 soru, anında öneri</span></div>
+          <div class="wizard-q">
+            <div class="wizard-qtitle">1) Bütçen nasıl?</div>
+            <div class="wizard-chips" data-q="budget">
+              <span class="wizard-chip" data-v="dusuk">💸 Düşük — az adetle denemek istiyorum</span>
+              <span class="wizard-chip" data-v="orta">💰 Orta</span>
+              <span class="wizard-chip" data-v="yuksek">🏦 Yüksek — toplu alıma hazırım</span>
+            </div>
+          </div>
+          <div class="wizard-q">
+            <div class="wizard-qtitle">2) Önceliğin ne?</div>
+            <div class="wizard-chips" data-q="priority">
+              <span class="wizard-chip" data-v="hiz">⚡ Hız — çabuk stok istiyorum</span>
+              <span class="wizard-chip" data-v="marj">📈 En yüksek kâr marjı</span>
+              <span class="wizard-chip" data-v="rekabet">🎯 Düşük rekabet</span>
+            </div>
+          </div>
+          <div class="wizard-q">
+            <div class="wizard-qtitle">3) Risk toleransın?</div>
+            <div class="wizard-chips" data-q="risk">
+              <span class="wizard-chip" data-v="dusuk">🛡️ Düşük — istikrarlı kategori istiyorum</span>
+              <span class="wizard-chip" data-v="yuksek">🚀 Yüksek — yükselen/yeni kategori olsun</span>
+            </div>
+          </div>
+          <div id="wizardResult" class="wizard-result">Yukarıdan üç soruyu da yanıtla, sana en uygun ürünü hesaplayayım.</div>
+        </div>
+
+        <div class="scatter-wrap">
+          <div class="scatter-title">📊 Kâr Marjı × Rekabet Haritası <span style="font-weight:400;color:var(--text-faint);">— sağ üst köşe en cazip bölge</span></div>
+          <div id="oppScatter"></div>
+          <div style="font-size:10px;color:var(--text-faint);margin-top:4px;">Kabarcığa tıklayınca o ürünün tedarik penceresi açılır. Kur alındıysa canlı marjla, alınmadıysa editoryal tahminle hesaplanır.</div>
+        </div>
+
+        <div class="top5-list" id="top5List"></div>
+
+        <div id="liveScrapeResults" style="display:none;margin-top:22px;">
+          <div class="section-head">
+            <h2>🔴 Canlı Tarama Sonuçları <span style="font-weight:400;color:var(--text-faint);">— senin backend'inden, gerçek Trendyol verisi</span></h2>
+          </div>
+          <div id="liveScrapeResultsBox"></div>
+        </div>
+      </div>
+
+      <aside class="rail">
+        <div class="rail-card" style="border-color:rgba(239,68,68,.35);">
+          <h4>🔴 Canlı Tarama <span style="font-weight:400;color:var(--text-faint);font-size:10px;">(kendi backend'in)</span></h4>
+          <div style="font-size:11px;color:var(--text-dim);margin-bottom:10px;line-height:1.5;">
+            Trendyol "Çok Satanlar" verisini gerçekten çeken küçük bir servis yazdım (Playwright ile) —
+            deploy edip URL'ini buraya yapıştır. <span id="liveScrapeSetupLink" style="color:var(--blue);cursor:pointer;text-decoration:underline;">Nasıl kurulur?</span>
+          </div>
+          <input type="text" id="liveScrapeUrl" placeholder="https://senin-servisin.onrender.com" style="width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:8px 10px;border-radius:7px;font-size:11.5px;margin-bottom:8px;box-sizing:border-box;" />
+          <button class="btn sm" id="liveScrapeBtn" style="width:100%;background:#ef4444;">🔍 Şimdi Tara (1-3 dk sürebilir)</button>
+          <div id="liveScrapeStatus" style="font-size:10.5px;color:var(--text-faint);margin-top:8px;"></div>
+        </div>
+
+        <div class="rail-card">
+          <h4>💱 Canlı Dolar Kuru</h4>
+          <div class="rate-display" id="railRate">— TL</div>
+          <div class="rate-sub" id="railRateSub">Henüz alınmadı</div>
+          <button class="btn ghost sm" id="railRateBtn" style="width:100%;">🔄 Kuru Güncelle</button>
+        </div>
+
+        <div class="rail-card">
+          <h4>📈 Kur Geçmişi (son 30 gün)</h4>
+          <div id="rateHistoryBox">
+            <div style="font-size:11px;color:var(--text-faint);">Kur alınınca otomatik yüklenir…</div>
+          </div>
+        </div>
+
+        <div class="rail-card">
+          <h4>🚀 En Kârlı 3 Fırsat</h4>
+          <div id="topMarginBox"></div>
+          <div style="font-size:10px;color:var(--text-faint);margin-top:8px;">Kapı teslim maliyete göre otomatik sıralanır — kur güncellenince yenilenir.</div>
+        </div>
+
+        <div class="rail-card">
+          <h4>📊 Komisyon Seviyesi Dashboard</h4>
+          <div id="commBox" class="comm-chart"></div>
+          <div style="font-size:10px;color:var(--text-faint);margin-top:10px;">
+            Kesin oranlar sürekli değişiyor ve satıcı seviyesine göre farklılaşıyor —
+            kesin % için Trendyol/Hepsiburada satıcı panelini kontrol et. Ayrıca komisyona ek
+            "hizmet bedeli" de kesiliyor, unutma.
+          </div>
+        </div>
+
+        <div class="rail-card">
+          <h4>🧮 Hızlı Kâr Hesaplayıcı</h4>
+          <div class="margin-calc">
+            <div class="mc-field">
+              <label>Tedarik Maliyetini Otomatik Getir</label>
+              <select id="mc_product">
+                <option value="">— Elle gireceğim —</option>
+              </select>
+            </div>
+            <div class="mc-field"><label>Satış Fiyatı (TL)</label><input type="number" id="mc_sell" placeholder="850" min="0" /></div>
+            <div class="mc-field"><label>Tedarik Maliyeti (TL, kapı teslim)</label><input type="number" id="mc_cost" placeholder="320" min="0" /></div>
+            <div class="mc-field"><label>Kargo Bedeli (TL)</label><input type="number" id="mc_ship" placeholder="60" min="0" value="0" /></div>
+            <div class="mc-field"><label>Pazaryeri Komisyonu (%)</label><input type="number" id="mc_comm" placeholder="18" min="0" max="100" value="0" /></div>
+          </div>
+          <div class="mc-result" id="mcResult">Değerleri gir, anında hesaplansın.</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ---------- PAGE 2: TÜRKİYE TOPTANCILARI ---------- -->
+  <section class="page" id="page-izmir">
+    <h1 class="pagetitle">Türkiye Toptancıları</h1>
+    <p class="pagesub">İzmir'le sınırlı değil — Türkiye'nin bilinen toptan ticaret merkezlerinden gerçek işletmeler. Şehir filtresi opsiyonel.</p>
+
+    <div class="note">
+      <b>Kaynak:</b> İsim, adres ve telefon bilgileri Google Places üzerindeki halka açık işletme
+      kayıtlarından alınmıştır (İzmir: Kemeraltı, Halkapınar, Işıkkent · İstanbul: Merter, Gedikpaşa, Tahtakale,
+      Mısır Çarşısı · Bursa: Havlucular Çarşısı · Denizli: ev tekstili · Gaziantep: Bakırcılar Çarşısı).
+      İletişim bilgileri zamanla değişebileceğinden, ticari kullanımdan önce numarayı arayarak teyit etmen önerilir.
+      Bu, Türkiye'deki tüm toptancıların eksiksiz bir listesi değil — her şehirden birkaç örnek.
+    </div>
+
+    <div class="city-filter" id="cityFilter"></div>
+
+    <div class="izmir-layout">
+      <div class="map-box" id="mapBox">
+        <svg viewBox="0 0 440 150" preserveAspectRatio="none" style="width:100%;height:100%;display:block;">
+          <rect width="440" height="150" fill="#171719"/>
+          <path d="M255.1 19.1 L288.7 28.3 L316.1 24.7 L336.3 26.8 L364.0 14.4 L389.0 13.3 L411.6 24.9 L415.6 33.3 L413.3 44.8 L430.8 50.7 L440.0 57.6 L423.9 64.4 L431.3 91.6 L426.7 99.0 L439.5 118.0 L428.3 122.0 L420.0 115.9 L392.7 112.9 L382.6 116.6 L355.9 120.3 L343.3 119.9 L316.3 128.8 L297.0 128.8 L284.5 124.4 L258.7 131.0 L251.0 126.4 L249.7 139.6 L243.4 144.8 L237.2 150.0 L228.5 139.2 L237.4 130.3 L223.1 132.3 L203.5 126.9 L187.3 140.5 L151.7 143.2 L132.7 130.5 L107.4 129.7 L102.0 139.5 L85.8 142.3 L63.1 129.7 L37.5 130.1 L23.6 106.5 L6.4 93.4 L17.9 74.9 L3.0 63.6 L29.0 40.9 L65.2 39.9 L75.0 21.9 L119.7 25.0 L147.9 9.6 L175.3 2.9 L214.1 2.4 L255.1 19.1 Z M27.0 34.4 L7.4 47.2 L0.0 36.2 L0.3 31.3 L5.9 28.6 L13.2 13.8 L1.7 7.5 L25.6 0.0 L45.8 3.2 L48.6 12.3 L69.1 20.0 L64.8 25.8 L37.0 27.1 L27.0 34.4 Z"
+                fill="#1f2937" stroke="#2c2c2f" stroke-width="1"/>
+          <text x="66" y="14" fill="#4b5563" font-size="9" text-anchor="middle">İSTANBUL</text>
+          <text x="76" y="38" fill="#4b5563" font-size="9" text-anchor="middle">BURSA</text>
+          <text x="20" y="80" fill="#4b5563" font-size="9" text-anchor="middle">İZMİR</text>
+          <text x="65" y="92" fill="#4b5563" font-size="9" text-anchor="middle">DENİZLİ</text>
+          <text x="260" y="106" fill="#4b5563" font-size="9" text-anchor="middle">GAZİANTEP</text>
+          <text x="160" y="46" fill="#374151" font-size="9" text-anchor="middle">ANKARA</text>
+        </svg>
+      </div>
+      <div class="izmir-bottom">
+        <div class="dropzone" id="dropzone">
+          <h4>Araştırma Listem</h4>
+          <div id="dzContent">Buraya toptancı kartı sürükle…</div>
+        </div>
+        <div class="wcard-list" id="wcardList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- PAGE 3: GÜMRÜK HESAPLA ---------- -->
+  <section class="page" id="page-customs">
+    <h1 class="pagetitle">Global Gümrük Hesapla</h1>
+    <p class="pagesub">Yurt dışı birim fiyatına göre tahmini kapı teslim TL maliyetini hesapla.</p>
+
+    <div class="calc-wrap">
+      <div class="calc-form">
+        <div class="field">
+          <label>Ürün Yurt Dışı Fiyatı ($)</label>
+          <input type="number" id="c_price" placeholder="Örn: 12.50" min="0" step="0.01" />
+        </div>
+        <div class="field">
+          <label>Güncel Dolar Kuru (TL)</label>
+          <div style="display:flex;gap:8px;">
+            <input type="number" id="c_rate" placeholder="Örn: 34.20" min="0" step="0.01" style="flex:1;" />
+            <button type="button" class="btn ghost sm" id="rateRefreshBtn" style="white-space:nowrap;">🔄</button>
+          </div>
+          <div style="font-size:10.5px;color:var(--text-faint);margin-top:5px;" id="rateStatus">Sayfa açılışında ücretsiz kur API'sinden otomatik alınmaya çalışıldı.</div>
+        </div>
+        <div class="field">
+          <label>Adet</label>
+          <input type="number" id="c_qty" placeholder="Örn: 1" min="1" step="1" value="1" />
+        </div>
+        <div class="field">
+          <label>Ürün Kategorisi</label>
+          <select id="c_cat">
+            <option value="tekstil">Tekstil / Giyim</option>
+            <option value="elektronik">Elektronik</option>
+            <option value="ev">Ev & Yaşam</option>
+            <option value="kozmetik">Kozmetik</option>
+            <option value="oyuncak">Oyuncak</option>
+            <option value="aksesuar">Aksesuar / Takı</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Tahmini Kargo Bedeli ($)</label>
+          <input type="number" id="c_ship" placeholder="Örn: 3.00" min="0" step="0.01" value="0" />
+        </div>
+        <button class="btn" id="calcBtn" style="width:100%;">Hesapla</button>
+      </div>
+      <div class="result-box empty-state" id="resultBox">
+        Sonuçları görmek için formu doldurup <b>Hesapla</b>'ya bas.
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- PAGE 4: LISTING OPTİMİZE ET ---------- -->
+  <section class="page" id="page-listing">
+    <h1 class="pagetitle">Listing Optimize Et</h1>
+    <p class="pagesub">İki ayrı araç: (1) anında çalışan kural-tabanlı kalite skoru, (2) gerçek Claude AI ile üretilen başlık/açıklama önerisi.</p>
+
+    <div class="note">
+      <b>Not:</b> Aşağıdaki skor/öneri kısmı bir yapay zeka değil, sabit kurallara dayalı bir kontrol listesi —
+      Trendyol/Hepsiburada'nın gerçek arama algoritmasını bilmiyoruz (kimse bilmiyor, sık değişiyor). Skor;
+      genel pazaryeri iyi-uygulama kurallarına dayanıyor, kesin sıralama garantisi değildir.
+      <b>AI Başlık & Açıklama Üret</b> bölümü ise farklı — bu gerçekten Claude'u çağırıyor, gerekirse web'de araştırma yapıyor.
+    </div>
+
+    <div class="calc-wrap">
+      <div class="calc-form">
+        <div class="field">
+          <label>Ürün Başlığı</label>
+          <input type="text" id="lst_title" placeholder="Örn: Kadın Hakiki Deri Mini Çanta Askılı Günlük Kullanım" />
+        </div>
+        <div class="field">
+          <label>Ürün Açıklaması (opsiyonel)</label>
+          <textarea id="lst_desc" class="notes-area" style="min-height:90px;" placeholder="Ürün özellikleri, malzeme, kullanım alanı vs."></textarea>
+        </div>
+        <div class="field">
+          <label>Kategori</label>
+          <select id="lst_cat">
+            <option value="tekstil">Tekstil / Giyim / Ayakkabı</option>
+            <option value="elektronik">Elektronik</option>
+            <option value="ev">Ev & Yaşam</option>
+            <option value="kozmetik">Kozmetik</option>
+            <option value="aksesuar">Aksesuar / Çanta / Takı</option>
+            <option value="evcil">Evcil Hayvan</option>
+          </select>
+        </div>
+        <button class="btn" id="lstAnalyzeBtn" style="width:100%;">🔎 Kalite Skorunu Hesapla</button>
+      </div>
+
+      <div class="result-box empty-state" id="lstResultBox">
+        Başlığı gir, "Kalite Skorunu Hesapla"ya bas.
+      </div>
+    </div>
+
+    <div class="section-head" style="margin-top:28px;">
+      <h2>⚖️ İki Başlığı Karşılaştır (A/B Test)</h2>
+    </div>
+    <div class="note" style="margin-top:0;">
+      Ağ isteği gerektirmez, her ortamda çalışır. İki başlık fikrini yukarıdaki kural-tabanlı skorlama
+      motoruyla karşılaştırır ve hangisinin arama/pazaryeri uyumu açısından daha güçlü olduğunu netleştirir —
+      genelde iki başlık arasında kararsız kaldığın durumlar için pratik bir araç.
+    </div>
+    <div class="calc-form" style="max-width:none;">
+      <div class="field">
+        <label>Başlık A</label>
+        <input type="text" id="ab_titleA" placeholder="Örn: Kadın Deri Çanta" />
+      </div>
+      <div class="field">
+        <label>Başlık B</label>
+        <input type="text" id="ab_titleB" placeholder="Örn: Kadın Hakiki Deri Mini Çanta Askılı Günlük Kullanım 1 Adet" />
+      </div>
+      <button class="btn" id="abCompareBtn" style="width:100%;">⚖️ Karşılaştır</button>
+    </div>
+    <div class="result-box empty-state" id="abResultBox" style="margin-top:14px;">
+      İki başlık gir, hangisinin daha güçlü olduğunu anında gör.
+    </div>
+  </section>
+
+  <!-- ---------- PAGE 5: FİYAT KARŞILAŞTIR ---------- -->
+  <section class="page" id="page-pricecheck">
+    <h1 class="pagetitle">Fiyat Karşılaştır</h1>
+    <p class="pagesub">Ürününü gir, seni gerçekten daha ucuza satan bir rakip var mı diye canlı olarak dener — 4 yerli + 2 global platformda.</p>
+
+    <div class="note">
+      <b>Önemli — dürüst beklenti:</b> Bu araç gerçekten canlı arama yapmayı <b>dener</b> — sırasıyla
+      <b>r.jina.ai</b> (hedef sayfayı gerçek bir tarayıcıyla render edip temiz metne çeviren ücretsiz "Reader"
+      servisi, JS ile yüklenen Trendyol gibi sitelerde en yüksek şansı bu verir), sonra 3 ayrı CORS proxy'si,
+      son çare olarak da <b>DuckDuckGo</b> üzerinden "site:platform.com ürün fiyat" araması dener. Yani tek bir
+      yönteme değil, ücretsiz olan hemen hemen her yola bel bağlıyor. <b>Trendyol, Hepsiburada, Amazon TR, N11</b>
+      taranıyor; bunlardan biri bulunamazsa bile en azından <b>AliExpress ve Alibaba</b>'da yurt dışı fiyatı
+      araştırılıyor (canlı kur varsa TL karşılığı da hesaplanıyor). Buna rağmen bot koruması ve JS-render
+      engelleri yüzünden bazı platformlarda otomatik yakalama yine de <b>başarısız olabilir</b> — bu, sitenin
+      eksikliği değil, bu platformların bot trafiğini engellemek için özel önlem almasından kaynaklanıyor.
+      Başarısız olan her platform için doğrudan tıklayabileceğin canlı arama linki veriyoruz. Ayrıca bu sayfa
+      Claude önizlemesi (iframe) içinde açıksa dış istekler baştan engellenmiş olabilir — en yüksek başarı
+      şansı için dosyayı indirip kendi tarayıcında aç.
+    </div>
+
+    <div class="calc-wrap">
+      <div class="calc-form">
+        <div class="field">
+          <label>Ürün Adı veya Pazaryeri Linki</label>
+          <input type="text" id="pc_query" placeholder="Örn: Kadın Deri Mini Çanta ya da bir Trendyol linki" />
+        </div>
+        <div class="field">
+          <label>Senin Satış Fiyatın (TL)</label>
+          <input type="number" id="pc_myprice" placeholder="850" min="0" />
+        </div>
+        <div class="field">
+          <label>Ürün Görseli (opsiyonel, sadece referans)</label>
+          <input type="file" id="pc_image" accept="image/*" style="padding:6px;" />
+          <div style="font-size:10px;color:var(--text-faint);margin-top:5px;">
+            Görselden otomatik arama yapamıyoruz (bunun için ücretli bir görsel-arama API'si gerekir) —
+            görsel sadece burada kendi referansın için gösterilir.
+          </div>
+          <div id="pc_imagePreview" style="margin-top:8px;"></div>
+        </div>
+        <button class="btn" id="pcAnalyzeBtn" style="width:100%;">🔎 Canlı Fiyat Karşılaştır</button>
+      </div>
+
+      <div class="result-box empty-state" id="pcResultBox">
+        Ürün adı/link ve kendi fiyatını gir, "Canlı Fiyat Karşılaştır"a bas.
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ---------- MODAL: TEDARİK ARA ---------- -->
+<div class="modal-overlay" id="supplyModal">
+  <div class="modal-box wide">
+    <div class="modal-head">
+      <div>
+        <h3 id="supplyModalTitle">Tedarik Ara</h3>
+        <p>Ürünü gerçek pazaryeri arama sonuçlarında aç, rekabeti ve fiyat aralığını kendi gözünle gör.</p>
+      </div>
+      <button class="modal-close" onclick="closeModal('supplyModal')">✕</button>
+    </div>
+    <div class="marketlinks" id="marketlinksBox"></div>
+    <div class="note" style="margin:16px 0 0;">
+      <b>Not:</b> Tarayıcıdan çalışan bir panelin bu sitelerden canlı "kaç satıcıda var" verisini
+      otomatik toplaması mümkün değil — bot koruması ve herkese açık envanter API'si olmaması yüzünden.
+      Linkler seni doğrudan gerçek, canlı arama sonucuna götürür.
+    </div>
+  </div>
+</div>
+
+<!-- ---------- MODAL: KATEGORİ / MARKA DETAYI ---------- -->
+<div class="modal-overlay" id="trendModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <h3 id="trendModalTitle">Kategori</h3>
+        <p>Kategoride bilinen markalar ve tipik fiyat aralığı</p>
+      </div>
+      <button class="modal-close" onclick="closeModal('trendModal')">✕</button>
+    </div>
+    <div id="trendModalBody"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   NAVİGASYON
+   ============================================================ */
+document.querySelectorAll('.navitem').forEach(item=>{
+  item.addEventListener('click', ()=>{
+    document.querySelectorAll('.navitem').forEach(i=>i.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    item.classList.add('active');
+    document.getElementById(item.dataset.page).classList.add('active');
+  });
+});
+
+function escapeHtml(s){
+  return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.addEventListener('DOMContentLoaded', ()=>{
+  document.querySelectorAll('.modal-overlay').forEach(ov=>{
+    ov.addEventListener('click', e=>{ if(e.target === ov) ov.classList.remove('open'); });
+  });
+});
+function goToIzmir(){
+  document.querySelector('.navitem[data-page="page-izmir"]').click();
+}
+
+// Kategori bazlı yaklaşık gümrük/vergi oranları — hem Gümrük Hesapla sayfasında hem
+// Top5 kartlarındaki "Kapı Teslim Tahmini" hesabında kullanılıyor.
+const CUSTOMS_RATES = {
+  tekstil:   { customs: 12, vat: 20, extra: 0,  label: 'Tekstil / Giyim' },
+  elektronik:{ customs: 5,  vat: 20, extra: 10, label: 'Elektronik (ÖTV dahil)' },
+  ev:        { customs: 8,  vat: 20, extra: 0,  label: 'Ev & Yaşam' },
+  kozmetik:  { customs: 6.5,vat: 20, extra: 0,  label: 'Kozmetik' },
+  oyuncak:   { customs: 4.7,vat: 20, extra: 0,  label: 'Oyuncak' },
+  aksesuar:  { customs: 10, vat: 20, extra: 0,  label: 'Aksesuar / Takı' }
+};
+
+// Sayfa genelinde paylaşılan canlı USD/TRY kuru — "Güncelle" ile doldurulur.
+let liveUsdTryRate = null;
+
+// "$7 – 13 / adet" gibi bir metinden İLK İKİ sayıyı alıp ortalamasını döner.
+// Sadece ilk iki sayıyla sınırlı olması önemli: kargo satırında "(25–35 gün)" gibi
+// süre bilgileri de geçiyor, onları yanlışlıkla fiyata katmamak için.
+function parseDollarRangeAvg(str){
+  const nums = [...String(str).matchAll(/\d+(?:\.\d+)?/g)].map(m=>parseFloat(m[0])).slice(0,2);
+  if(nums.length === 0) return null;
+  return nums.reduce((a,b)=>a+b,0) / nums.length;
+}
+
+// "$7 – 13 / adet" gibi bir $ aralığının yanına canlı kurla TL karşılığını ekler.
+// Kur yoksa boş döner (uydurma kur kullanmaz).
+function tlEquivalent(str){
+  if(!liveUsdTryRate) return '';
+  const nums = [...String(str).matchAll(/\d+(?:\.\d+)?/g)].map(m=>parseFloat(m[0])).slice(0,2);
+  if(nums.length === 0) return '';
+  const tlVals = nums.map(n=>Math.round(n*liveUsdTryRate));
+  const tlText = tlVals.length === 2 ? `${tlVals[0]} – ${tlVals[1]}` : `${tlVals[0]}`;
+  return ` <span style="color:var(--text-faint);font-weight:400;">(~${tlText} TL)</span>`;
+}
+
+// Ürünün "Global Tedarik" fiyatı + kargo (deniz, ucuz seçenek varsayımıyla) + gümrük/KDV
+// kullanılarak kapıya kadar tahmini toplam TL maliyeti hesaplar (sayısal). Canlı kur yoksa
+// null döner — uydurma bir kur varsaymaz.
+function computeLandedCostNumeric(o){
+  if(!liveUsdTryRate) return null;
+  const unitUsd = parseDollarRangeAvg(o.global.price);
+  const shipUsd = parseDollarRangeAvg(o.global.shipping) || 0;
+  const cat = CUSTOMS_RATES[o.customsCat] || CUSTOMS_RATES.tekstil;
+  if(unitUsd == null) return null;
+  const baseTL = (unitUsd + shipUsd) * liveUsdTryRate;
+  const customsTL = baseTL * (cat.customs/100);
+  const otvTL = baseTL * (cat.extra/100);
+  const vatBaseTL = baseTL + customsTL + otvTL;
+  const vatTL = vatBaseTL * (cat.vat/100);
+  return vatBaseTL + vatTL;
+}
+
+function computeLandedCost(o){
+  if(!liveUsdTryRate) return `<span style="font-size:11px;color:var(--text-faint);font-weight:600;">kur bekleniyor →</span>`;
+  const totalTL = computeLandedCostNumeric(o);
+  if(totalTL == null) return '—';
+  return `~${totalTL.toFixed(0)} TL`;
+}
+
+// Bir fırsatın canlı kur ile hesaplanan tahmini kâr marjı (%).
+function marginOf(o){
+  const sellMid = parseDollarRangeAvg(o.sellRange);
+  const landed = computeLandedCostNumeric(o);
+  if(sellMid == null || landed == null) return null;
+  return (sellMid - landed) / sellMid * 100;
+}
+
+// Bugünün GERÇEK takvim ayına (new Date() — sahte değil) göre ürünün mevsimsel uygunluğu (0-100).
+function seasonalFitNow(o){
+  if(!o.seasonality) return 50;
+  const monthIdx = new Date().getMonth(); // 0=Ocak ... 11=Aralık
+  return o.seasonality[monthIdx];
+}
+
+// Kur + gerçek takvim ayı birlikte: "şu an bu ürün ne kadar cazip" bileşik skoru.
+// %70 ekonomik gerçeklik (marj) + %30 mevsimsel uygunluk — ikisi de gerçek, hesaplanan girdi.
+function combinedScoreNow(o){
+  const m = marginOf(o);
+  if(m == null) return null;
+  const s = seasonalFitNow(o);
+  return m * 0.7 + s * 0.3;
+}
+
+// Kur/mevsim güncellenince her slotu kendi alternatifiyle kıyaslar; alternatif belirgin şekilde
+// (6 puandan fazla) daha cazipse yerine geçirir ve bunu açıkça bildirir. Rastgele/gösteri amaçlı
+// değil — gerçekten o anki kur, gümrük oranı VE bugünün gerçek ayıyla hesaplanan bir karşılaştırma.
+function evaluateSwaps(){
+  const swapped = [];
+  for(let i=0; i<opportunities.length; i++){
+    const current = opportunities[i];
+    if(!current.alt) continue;
+    const mCurrent = combinedScoreNow(current);
+    const mAlt = combinedScoreNow(current.alt);
+    if(mCurrent == null || mAlt == null) continue;
+    if(mAlt - mCurrent > 6){
+      const previous = { ...current, alt: undefined };
+      const next = current.alt;
+      next.alt = previous;
+      opportunities[i] = next;
+      swapped.push({ from:previous.name, to:next.name, diff:(mAlt-mCurrent).toFixed(0) });
+    }
+  }
+  return swapped;
+}
+
+/* ============================================================
+   PAZAR TREND DASHBOARD
+   2026 e-ticaret sektör raporlarından derlenmiş genel kategori özeti.
+   Canlı/anlık satış rakamı değildir — genel pazar yönünü gösterir.
+   ============================================================ */
+const marketTrends = [
+  { icon:'📱', name:'Elektronik & Teknoloji', badge:'steady', badgeText:'Sabit lider', growthScore:68,
+    note:'<b>En yüksek ciro</b> · telefon aksesuarı, kulaklık, akıllı saat/yüzük, powerbank',
+    brands:['Apple','Samsung','Xiaomi','Anker','Huawei'], priceHint:'Aksesuar bazında ~300 – 2.500 TL (kulaklık/powerbank/kılıf aralığı)' },
+  { icon:'👗', name:'Moda & Giyim', badge:'steady', badgeText:'Sabit lider', growthScore:62,
+    note:'<b>En büyük hacim</b> · kadın/erkek/çocuk giyim, tesettür, ayakkabı, çanta',
+    brands:['LC Waikiki','Koton','DeFacto','Mavi','Trendyol Man/Woman'], priceHint:'~150 – 900 TL (parça başı, kategoriye göre değişir)' },
+  { icon:'🏠', name:'Ev & Yaşam', badge:'steady', badgeText:'Güçlü kategori', growthScore:58,
+    note:'Ev tekstili, dekorasyon, mutfak gereçleri',
+    brands:['English Home','Madame Coco','İKEA','Bellona','Tarz Home'], priceHint:'~100 – 1.500 TL (küçük dekorasyon → mobilya arası geniş aralık)' },
+  { icon:'🐾', name:'Evcil Hayvan', badge:'hot', badgeText:'En hızlı büyüyen', growthScore:92,
+    note:'<b>Kedi/köpek maması</b>, kum, aksesuar — YoY büyümede öne çıkıyor',
+    brands:['Royal Canin','Pro Plan','Whiskas','Petlebi (pazaryeri)','Bio Pet'], priceHint:'~150 – 1.200 TL (mama torba boyutuna göre)' },
+  { icon:'💄', name:'Kozmetik & Kişisel Bakım', badge:'hot', badgeText:'Yükselişte', growthScore:78,
+    note:'K-beauty, doğal/organik kozmetik, erkek bakım ürünleri',
+    brands:['Flormar','Golden Rose','L\'Oréal','Nivea','The Ordinary (ithal)'], priceHint:'~100 – 600 TL (ürün tipine göre)' },
+  { icon:'👶', name:'Anne & Bebek', badge:'steady', badgeText:'İstikrarlı talep', growthScore:55,
+    note:'Bebek giyim, bakım ürünleri, oyuncak',
+    brands:['Prima','Chicco','Sudocrem','LC Waikiki Baby','Zeplin'], priceHint:'~100 – 500 TL' },
+  { icon:'🍱', name:'Hazır Gıda / Kutu Abonelik', badge:'hot', badgeText:'Hızlı büyüyor', growthScore:74,
+    note:'Dondurulmuş gıda, abonelikli yemek kutuları',
+    brands:['Banabi','Yemeksepeti Market','Getir','Freshbox','Mutfak Sırları'], priceHint:'~150 – 600 TL (kutu/paket başı)' },
+  { icon:'🏡', name:'Akıllı Ev (Smart Home)', badge:'hot', badgeText:'Yükselişte', growthScore:71,
+    note:'Şarj istasyonları, akıllı priz/ampul, EV aksesuarları',
+    brands:['Xiaomi Mi Home','Anker','Philips Hue','Vestel Akıllı Ev','Tuya tabanlı markasız ürünler'], priceHint:'~150 – 2.000 TL (ürün tipine göre)' }
+];
+
+// Büyüme skoruna göre sıralı yatay bar chart — kart grid'inin üstüne, hızlı bir "kime öncelik
+// vermeliyim" özeti olarak. growthScore editoryal bir bileşik puandır (hacim + büyüme hızı), canlı veri değildir.
+function renderTrendRankChart(){
+  const box = document.getElementById('trendRankChart');
+  if(!box) return;
+  const sorted = [...marketTrends].sort((a,b)=>b.growthScore-a.growthScore);
+  const max = Math.max(...sorted.map(t=>t.growthScore));
+  box.innerHTML = sorted.map((t,i)=>`
+    <div class="trank-row" onclick="openTrendModal(${marketTrends.indexOf(t)})">
+      <span class="trank-rank">${i+1}</span>
+      <span class="trank-icon">${t.icon}</span>
+      <span class="trank-name">${escapeHtml(t.name)}</span>
+      <div class="trank-track"><div class="trank-fill ${t.badge}" style="width:${(t.growthScore/max*100).toFixed(0)}%;"></div></div>
+      <span class="trank-score">${t.growthScore}</span>
+    </div>`).join('');
+}
+
+function renderTrendGrid(){
+  document.getElementById('trendGrid').innerHTML = marketTrends.map((t,i)=>`
+    <div class="trend-card" onclick="openTrendModal(${i})" style="cursor:pointer;">
+      <div class="trow">
+        <span class="ticon">${t.icon}</span>
+        <span class="tbadge ${t.badge}">${t.badge==='hot'?'🔥 ':''}${t.badgeText}</span>
+      </div>
+      <div class="tname">${t.name}</div>
+      <div class="texamples">${t.note}</div>
+      <div style="font-size:10px;color:var(--blue);font-weight:600;margin-top:2px;">👆 Markalar & fiyat aralığı</div>
+    </div>`).join('');
+  renderTrendRankChart();
+}
+renderTrendGrid();
+
+function openTrendModal(i){
+  const t = marketTrends[i];
+  document.getElementById('trendModalTitle').innerHTML = `${t.icon} ${escapeHtml(t.name)}`;
+  document.getElementById('trendModalBody').innerHTML = `
+    <div style="font-size:12px;color:var(--text-dim);margin-bottom:14px;line-height:1.6;">${t.note}</div>
+    <div style="font-size:11px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.04em;font-weight:700;margin-bottom:8px;">Bu kategoride bilinen/tanınan markalar</div>
+    <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;">
+      ${t.brands.map(b=>`<span class="tag" style="font-size:11.5px;padding:6px 12px;">${escapeHtml(b)}</span>`).join('')}
+    </div>
+    <div class="source-box global">
+      <div class="shead">💰 Tipik Fiyat Aralığı</div>
+      <div class="sline">${escapeHtml(t.priceHint)}</div>
+    </div>
+    <div class="note" style="margin:14px 0 0;">
+      <b>Not:</b> Bu, canlı satış sıralaması ya da "en çok satanlar" listesi değil — kategoride
+      Türkiye pazarında genel olarak tanınan/yerleşik markaların ve tipik fiyat aralığının bir özeti.
+      Güncel, gerçek "en çok satan" listesini görmek için pazaryerlerinin kendi "Çok Satanlar" filtresine bakman en doğrusu.
+    </div>
+    <div class="marketlinks" style="margin-top:12px;">
+      <a class="marketlink" href="https://www.trendyol.com/sr?q=${encodeURIComponent(t.name)}" target="_blank" rel="noopener"><span>🟠 Trendyol'da ara</span><span class="arrow">↗</span></a>
+      <a class="marketlink" href="https://www.hepsiburada.com/ara?q=${encodeURIComponent(t.name)}" target="_blank" rel="noopener"><span>🟧 Hepsiburada'da ara</span><span class="arrow">↗</span></a>
+    </div>
+  `;
+  openModal('trendModal');
+}
+
+/* ============================================================
+   TOP 5 FIRSAT ÜRÜNÜ
+   Trend verisine ve gerçek İzmir toptancı listesine bağlı, editoryal seçki.
+   izmir alanı varsa, İzmir Toptancıları sayfasındaki gerçek işletmeyle eşleşir.
+   ============================================================ */
+const opportunities = [
+  {
+    emoji:'🐾', name:'Sensörlü Otomatik Kedi/Köpek Mama Kabı', cat:'Evcil Hayvan · en hızlı büyüyen kategori',
+    sellRange:'650 – 950 TL', margin:'~%120–160', competition:'mid', customsCat:'elektronik',
+    global:{ price:'$7 – 13 / adet', moq:'MOQ genelde 50–100 adet', shipping:'Deniz kargo ~$1–2/adet (25–35 gün) · Hava kargo ~$4–6/adet (7–10 gün)',
+      note:'Alibaba/AliExpress\'te çok sayıda üretici var; numune isteyip fabrika denetim raporu (varsa) sorulmalı.' },
+    izmir:null,
+    aiTip:'Elektronik bir ürün olduğu için İzmir\'de organize toptancı yok — global tedarikte numune aşamasını atlamadan, en az 2-3 fabrikadan teklif alıp karşılaştırman riski azaltır.',
+    seasonality:[70,68,70,72,75,78,80,78,75,78,85,95],
+    alt:{
+      emoji:'🧳', name:'Kumaş Evcil Hayvan Taşıma Çantası', cat:'Evcil Hayvan · alternatif (elektronik değil)',
+      sellRange:'450 – 700 TL', margin:'~%100–150', competition:'mid', customsCat:'aksesuar',
+      global:{ price:'$4 – 8 / adet', moq:'MOQ genelde 50–100 adet', shipping:'Deniz kargo ~$1–1.5/adet',
+        note:'Elektronik olmadığı için gümrük süreci daha basit, CE derdi yok.' },
+      izmir:null,
+      aiTip:'Kur yükseldiğinde elektronik ürünlerin ÖTV\'li maliyeti hızlı şişer — bu alternatif tekstil bazlı olduğu için o dalgalanmadan daha az etkileniyor.',
+      seasonality:[65,63,68,70,72,75,78,76,72,75,82,92]
+    }
+  },
+  {
+    emoji:'👜', name:'El Yapımı Deri Mini Çanta', cat:'Moda & Aksesuar · sabit lider kategori',
+    sellRange:'850 – 1.200 TL', margin:'~%150–180', competition:'high', customsCat:'aksesuar',
+    global:{ price:'$9 – 16 / adet', moq:'MOQ 30–50 adet (deri ürün, genelde daha düşük)', shipping:'Deniz kargo ~$1.5–2.5/adet · Hava kargo ~$5–8/adet',
+      note:'Global tedarikte kalite/görsel farkı büyük olabilir, numune şart.' },
+    izmir:{ name:'Ertuğrul Deri', region:'Işıkkent Ayakkabıcılar Sitesi', priceEst:'~280 – 420 TL / adet (toptan tahmini)',
+      phone:'0232 436 42 60', note:'İmalatçı, kendi tasarımlarını üretiyor — küçük partiyle başlamak mümkün.' },
+    aiTip:'İzmir\'den tedarik, global\'e göre daha yüksek birim maliyetli görünse de kargo süresini haftalar yerine günlere indiriyor ve numune riskini ortadan kaldırıyor — düşük stokla hızlı test etmek istiyorsan önce Ertuğrul Deri\'yi ara.',
+    seasonality:[65,60,75,85,80,70,60,65,80,85,90,95],
+    alt:{
+      emoji:'👛', name:'Kadın Deri Cüzdan', cat:'Moda & Aksesuar · alternatif (daha düşük birim maliyet)',
+      sellRange:'400 – 600 TL', margin:'~%140–170', competition:'high', customsCat:'aksesuar',
+      global:{ price:'$4 – 7 / adet', moq:'MOQ 50+ adet', shipping:'Deniz kargo ~$1–1.5/adet',
+        note:'Çanta kadar hacimli olmadığı için kargo maliyeti biraz daha düşük.' },
+      izmir:{ name:'Aladağ Çanta', region:'Işıkkent Ayakkabıcılar Sitesi', priceEst:'~150 – 320 TL / adet (toptan tahmini)',
+        phone:'0232 436 02 19', note:'Çanta/cüzdan çeşidi geniş, küçük partiyle deneme mümkün.' },
+      aiTip:'Çanta yerine cüzdan, hem TR satış fiyatı hem tedarik maliyeti daha düşük olduğu için kur dalgalandığında marjı görece daha stabil kalıyor.',
+      seasonality:[60,58,68,72,68,62,58,60,72,80,88,95]
+    }
+  },
+  {
+    emoji:'💄', name:'Doğal İçerikli Yüz Bakım Seti', cat:'Kozmetik & Kişisel Bakım · yükselişte',
+    sellRange:'380 – 550 TL', margin:'~%140–190', competition:'high', customsCat:'kozmetik',
+    global:{ price:'$3 – 6 / adet', moq:'Private label seçenekleri mevcut, MOQ 100+', shipping:'Deniz kargo ~$0.5–1/adet · Hava kargo ~$2–4/adet',
+      note:'Kozmetik ithalatında Sağlık Bakanlığı bildirim/izin süreci var, satışa başlamadan önce mevzuatı kontrol et.' },
+    izmir:null,
+    aiTip:'Yüksek rekabetli bir kategori — marj cazip görünse de fiyat kırma savaşına girmemek için private-label/marka farklılaşmasına yatırım yapmadan büyük stok almamanı öneririm.',
+    seasonality:[70,90,65,60,95,60,55,55,60,65,75,95],
+    alt:{
+      emoji:'🧼', name:'El Yapımı Doğal Sabun Seti', cat:'Kozmetik & Kişisel Bakım · alternatif (daha düşük birim maliyet)',
+      sellRange:'250 – 400 TL', margin:'~%130–170', competition:'mid', customsCat:'kozmetik',
+      global:{ price:'$1.5 – 3 / adet', moq:'MOQ 100+ adet', shipping:'Deniz kargo ~$0.4–0.8/adet',
+        note:'Bildirim süreci yüz bakım setine göre genelde daha basit, ama yine de kontrol etmelisin.' },
+      izmir:null,
+      aiTip:'Daha düşük birim maliyeti sayesinde kur arttığında bile marj daha az erozyona uğruyor.',
+      seasonality:[65,80,60,58,85,58,55,58,60,62,70,88]
+    }
+  },
+  {
+    emoji:'🔌', name:'Akıllı Çoklu Priz / USB Şarj İstasyonu', cat:'Akıllı Ev · yükselişte',
+    sellRange:'320 – 480 TL', margin:'~%130–170', competition:'mid', customsCat:'elektronik',
+    global:{ price:'$2.5 – 5 / adet', moq:'MOQ genelde 100+ adet', shipping:'Deniz kargo ~$0.8–1.5/adet · Hava kargo ~$3–5/adet',
+      note:'CE sertifikası olan üreticileri tercih et, elektronik ürünlerde gümrükte ek belge istenebilir.' },
+    izmir:null,
+    aiTip:'Orta rekabet + yükselen kategori kombinasyonu iyi bir denge — ama CE/TSE belgesi olmayan tedarikçilerden kaçın, gümrükte takılma riski var.',
+    seasonality:[55,50,55,60,55,50,50,55,60,70,95,90],
+    alt:{
+      emoji:'🔋', name:'Kablosuz Hızlı Şarj Standı', cat:'Akıllı Ev · alternatif (daha düşük birim maliyet)',
+      sellRange:'280 – 420 TL', margin:'~%120–160', competition:'mid', customsCat:'elektronik',
+      global:{ price:'$2 – 4 / adet', moq:'MOQ genelde 100+ adet', shipping:'Deniz kargo ~$0.6–1.2/adet',
+        note:'Yine CE sertifikalı üretici şart, elektronik olduğu için gümrükte ek belge istenebilir.' },
+      izmir:null,
+      aiTip:'Çoklu prizden biraz daha ucuz tedarik ediliyor, kur yükselirken marjı biraz daha iyi koruyor.',
+      seasonality:[52,48,52,58,55,50,50,55,60,68,92,88]
+    }
+  },
+  {
+    emoji:'👟', name:'Kadın Topuklu / Babet Ayakkabı', cat:'Moda & Giyim · İzmir\'in güçlü olduğu alan',
+    sellRange:'550 – 850 TL', margin:'~%160–200', competition:'high', customsCat:'tekstil',
+    global:{ price:'$6 – 11 / adet', moq:'MOQ 50+ adet, kargo süresi görece uzun', shipping:'Deniz kargo ~$1–2/adet (25–35 gün) · Hava kargo ~$5–9/adet',
+      note:'Yerel tedarik burada hız avantajı sağlıyor — aşağıya bak.' },
+    izmir:{ name:'Trendella Toptan Perakende Ayakkabı', region:'Işıkkent Ayakkabıcılar Sitesi', priceEst:'~180 – 260 TL / adet (toptan tahmini)',
+      phone:'0507 626 36 35', note:'Kendi üretimi, çok sayıda model — küçük partiyle deneme mümkün, kargo süresi 1-2 gün.' },
+    aiTip:'Bu üründe İzmir tedariği hem daha ucuz hem daha hızlı görünüyor — global\'in tek avantajı yüksek adette biraz daha düşebilecek birim fiyat. Düşük/orta hacimde başlıyorsan Trendella ile başlamak daha mantıklı.',
+    seasonality:[50,55,70,85,90,85,70,65,60,60,70,80],
+    alt:{
+      emoji:'🩴', name:'Kadın Yazlık Sandalet', cat:'Moda & Giyim · alternatif (daha düşük birim maliyet)',
+      sellRange:'450 – 700 TL', margin:'~%150–190', competition:'high', customsCat:'tekstil',
+      global:{ price:'$4 – 8 / adet', moq:'MOQ 50+ adet', shipping:'Deniz kargo ~$0.8–1.5/adet',
+        note:'Sezonluk bir ürün olduğu için stok zamanlamasına dikkat et.' },
+      izmir:{ name:'Trendella Toptan Perakende Ayakkabı', region:'Işıkkent Ayakkabıcılar Sitesi', priceEst:'~140 – 220 TL / adet (toptan tahmini)',
+        phone:'0507 626 36 35', note:'Aynı tedarikçide sandalet/babet çeşidi de var, tek aramada ikisini de sorabilirsin.' },
+      aiTip:'Topuklunun sezon dışı kaldığı aylarda sandalet daha güvenli bir alternatif olabilir, aynı tedarikçiyle devam edebilirsin.',
+      seasonality:[30,35,50,75,95,100,90,75,55,40,35,30]
+    }
+  }
+];
+
+const compLabel = { low:['comp-low','Düşük rekabet'], mid:['comp-mid','Orta rekabet'], high:['comp-high','Yüksek rekabet'] };
+
+const MONTH_LABELS = ['O','Ş','M','N','M','H','T','A','E','E','K','A'];
+
+// 12 aylık göreli talep (0-100) verisinden mini bar chart üretir.
+// Editoryal/genel bilgiye dayalı bir eğilim göstergesidir, gerçek satış verisi değildir.
+function renderSeasonalityChart(seasonality){
+  if(!seasonality) return '';
+  const max = Math.max(...seasonality);
+  const peakIdx = seasonality.indexOf(max);
+  const monthNames = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  return `
+    <div style="margin-top:2px;">
+      <div style="font-size:10.5px;color:var(--text-faint);margin-bottom:2px;">📅 Mevsimsel Talep Eğilimi (genel) · Zirve: <b style="color:var(--text-dim);">${monthNames[peakIdx]}</b></div>
+      <div class="season-chart">
+        ${seasonality.map(v=>`<div class="season-bar ${v===max?'peak':''}" style="height:${Math.max(v/max*100,6)}%;"></div>`).join('')}
+      </div>
+      <div class="season-labels">${MONTH_LABELS.map(m=>`<span>${m}</span>`).join('')}</div>
+    </div>`;
+}
+
+// "~%120–160" gibi statik bir marj metninden ortalama sayı çıkarır (kur yokken yedek olarak kullanılır).
+function parseStaticMarginAvg(marginStr){
+  const nums = [...String(marginStr).matchAll(/\d+/g)].map(m=>parseInt(m[0])).slice(0,2);
+  if(nums.length === 0) return null;
+  return nums.reduce((a,b)=>a+b,0) / nums.length;
+}
+
+const CAT_COLORS = { elektronik:'#3b82f6', tekstil:'#ef4444', kozmetik:'#ec4899', ev:'#f59e0b', aksesuar:'#a855f7', evcil:'#10b981' };
+
+// Kâr Marjı (X) × Rekabet (Y, ters — düşük rekabet üstte) scatter grafiği.
+// Kabarcığa tıklayınca o ürünün Tedarik Ara modalı açılır.
+function renderOppScatter(){
+  const box = document.getElementById('oppScatter');
+  if(!box) return;
+  const W = 680, H = 260, padL = 40, padR = 20, padT = 20, padB = 36;
+  const chartW = W - padL - padR, chartH = H - padT - padB;
+  const compY = { low:0.15, mid:0.5, high:0.85 };
+
+  const points = opportunities.map((o,i)=>{
+    const marginAvg = liveUsdTryRate ? marginOf(o) : parseStaticMarginAvg(o.margin);
+    const mVal = marginAvg != null ? Math.max(5, Math.min(95, marginAvg)) : 50;
+    const x = padL + (mVal/100) * chartW;
+    const y = padT + compY[o.competition] * chartH;
+    return { o, i, x, y, mVal };
+  });
+
+  // Çeyrek bölge renklendirmesi: sağ-üst (yüksek marj + düşük rekabet) = tatlı nokta,
+  // sol-alt (düşük marj + yüksek rekabet) = kaçınılması gereken bölge.
+  const midX = padL + chartW/2, midY = padT + chartH/2;
+  const quadrants = `
+    <rect x="${midX}" y="${padT}" width="${chartW/2}" height="${chartH/2}" fill="#10b981" opacity="0.07"/>
+    <rect x="${padL}" y="${midY}" width="${chartW/2}" height="${chartH/2}" fill="#ef4444" opacity="0.06"/>
+  `;
+  const gridLines = [0.25,0.5,0.75].map(f => `
+    <line x1="${padL + f*chartW}" y1="${padT}" x2="${padL + f*chartW}" y2="${H-padB}" stroke="#26262a" stroke-width="1" stroke-dasharray="3,4"/>
+    <line x1="${padL}" y1="${padT + f*chartH}" x2="${W-padR}" y2="${padT + f*chartH}" stroke="#26262a" stroke-width="1" stroke-dasharray="3,4"/>
+  `).join('');
+
+  const bubbles = points.map(p => `
+    <g class="scatter-bubble" onclick="openSupplyModal(${p.i})">
+      <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="26" fill="${CAT_COLORS[p.o.customsCat]||'#3b82f6'}" opacity="0.16"/>
+      <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="15" fill="${CAT_COLORS[p.o.customsCat]||'#3b82f6'}" filter="url(#bubbleShadow)"/>
+      <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="15" fill="none" stroke="#0f0f11" stroke-width="2"/>
+      <text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" fill="#fff" font-size="15" text-anchor="middle" dominant-baseline="central">${p.o.emoji}</text>
+      <text x="${p.x.toFixed(1)}" y="${(p.y+30).toFixed(1)}" fill="#9a9ca6" font-size="9.5" text-anchor="middle">${p.o.name.split(' ').slice(0,2).join(' ')}</text>
+      <title>${p.o.name} — Marj ~%${p.mVal.toFixed(0)}, ${p.o.competition==='low'?'düşük':p.o.competition==='mid'?'orta':'yüksek'} rekabet</title>
+    </g>`).join('');
+
+  const usedCats = [...new Set(opportunities.map(o=>o.customsCat))];
+  const catLabels = { elektronik:'Elektronik', tekstil:'Tekstil', kozmetik:'Kozmetik', ev:'Ev & Yaşam', aksesuar:'Aksesuar', evcil:'Evcil Hayvan' };
+  const legend = usedCats.map(c => `
+    <span style="display:inline-flex;align-items:center;gap:5px;font-size:10.5px;color:var(--text-faint);margin-right:14px;">
+      <span style="width:9px;height:9px;border-radius:50%;background:${CAT_COLORS[c]||'#3b82f6'};display:inline-block;"></span>${catLabels[c]||c}
+    </span>`).join('');
+
+  box.innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
+      <defs>
+        <filter id="bubbleShadow" x="-50%" y="-50%" width="200%" height="200%">
+          <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity="0.4"/>
+        </filter>
+      </defs>
+      ${quadrants}
+      ${gridLines}
+      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" stroke="#3a3a3e" stroke-width="1.5"/>
+      <line x1="${padL}" y1="${H-padB}" x2="${W-padR}" y2="${H-padB}" stroke="#3a3a3e" stroke-width="1.5"/>
+      <text x="${W-padR-4}" y="${padT+16}" fill="#10b981" font-size="10" text-anchor="end" font-weight="700">🌟 En iyi bölge</text>
+      <text x="${padL-8}" y="${padT+10}" fill="#5f6169" font-size="9.5" text-anchor="end">Düşük</text>
+      <text x="${padL-8}" y="${H-padB-2}" fill="#5f6169" font-size="9.5" text-anchor="end">Yüksek</text>
+      <text x="${padL-24}" y="${(padT+H-padB)/2}" fill="#5f6169" font-size="10" text-anchor="middle" transform="rotate(-90 ${padL-24} ${(padT+H-padB)/2})">REKABET</text>
+      <text x="${padL}" y="${H-10}" fill="#5f6169" font-size="10">Düşük marj</text>
+      <text x="${W-padR}" y="${H-10}" fill="#5f6169" font-size="10" text-anchor="end">Yüksek marj</text>
+      <text x="${(padL+W-padR)/2}" y="${H-10}" fill="#5f6169" font-size="9.5" text-anchor="middle">KÂR MARJI →</text>
+      ${bubbles}
+    </svg>
+    <div style="margin-top:8px;">${legend}</div>`;
+}
+
+function renderOpportunities(){
+  const list = document.getElementById('top5List');
+  list.innerHTML = opportunities.map((o,i)=>{
+    const rankClass = i===0?'r1':i===1?'r2':i===2?'r3':'';
+    const [compClass, compText] = compLabel[o.competition];
+    const izmirBox = o.izmir ? `
+      <div class="source-box local">
+        <div class="shead">📍 İzmir'den Tedarik (gerçek işletme)</div>
+        <div class="sline"><b>${escapeHtml(o.izmir.name)}</b> · ${escapeHtml(o.izmir.region)}</div>
+        <div class="sline">Tahmini toptan fiyat: <b>${escapeHtml(o.izmir.priceEst)}</b></div>
+        <div class="sline">${escapeHtml(o.izmir.note)}</div>
+        <div class="scontact"><a href="tel:${o.izmir.phone.replace(/\s/g,'')}">📞 ${escapeHtml(o.izmir.phone)}</a></div>
+      </div>` : `
+      <div class="source-box local unavailable">
+        <div class="shead">📍 İzmir'den Tedarik</div>
+        <div class="sline">Bu ürün grubu için organize bir İzmir toptancı eşleşmesi bulunamadı.
+        Global tedarik önerilir; İzmir Toptancıları sayfasından benzer kategorileri yine de araştırabilirsin.</div>
+      </div>`;
+
+    return `
+    <div class="opp-card" data-idx="${i}">
+      <div class="opp-rank ${rankClass}">${i+1}</div>
+      <div class="opp-body">
+        <div class="opp-head">
+          <div class="opp-title">
+            <span class="emoji">${o.emoji}</span>
+            <div>
+              <h3>${escapeHtml(o.name)}</h3>
+              <div class="opp-cat">${escapeHtml(o.cat)}</div>
+            </div>
+          </div>
+          <div class="opp-badges">
+            <span class="opp-badge margin">Kâr marjı ${escapeHtml(o.margin)}</span>
+            <span class="opp-badge ${compClass}">${compText}</span>
+          </div>
+        </div>
+
+        <div class="opp-price-row">
+          <div class="opp-price-item sell"><div class="lbl">TR Satış Fiyatı</div><div class="val">${escapeHtml(o.sellRange)}</div></div>
+          <div class="opp-price-item cost"><div class="lbl">Global Tedarik</div><div class="val">${escapeHtml(o.global.price)}</div></div>
+          <div class="opp-price-item landed-item"><div class="lbl">Kapı Teslim Tahmini</div><div class="val">${computeLandedCost(o)}</div></div>
+        </div>
+        <div class="landed-hint">💡 Birim başına: tedarik fiyatı + kargo + gümrük/KDV dahil, kapına kadar tahmini toplam maliyet</div>
+
+        <div class="ai-note">🤖 <b>Öneri:</b> ${escapeHtml(o.aiTip)}</div>
+
+        ${renderSeasonalityChart(o.seasonality)}
+
+        <div class="source-grid">
+          <div class="source-box global">
+            <div class="shead">🌍 Global Tedarik</div>
+            <div class="sline">Birim fiyat: <b>${escapeHtml(o.global.price)}</b>${tlEquivalent(o.global.price)}</div>
+            <div class="sline">${escapeHtml(o.global.moq)}</div>
+            <div class="ship-line">🚢 <b>Kargo:</b> ${escapeHtml(o.global.shipping)}</div>
+            <div class="sline" style="margin-top:6px;">${escapeHtml(o.global.note)}</div>
+          </div>
+          ${izmirBox}
+        </div>
+
+        <div class="opp-actions">
+          <button class="btn sm" onclick="openSupplyModal(${i})">🔎 Tedarik Ara</button>
+          <button class="btn ghost sm" onclick="document.querySelector('.navitem[data-page=page-customs]').click()">🧮 Gümrük Hesapla</button>
+          ${o.izmir ? `<button class="btn ghost sm" onclick="goToIzmir()">📍 İzmir Sayfasına Git</button>` : ''}
+        </div>
+        <div style="margin-top:9px;">
+          <span class="live-badge" id="liveBadge-${i}">Rakip fiyatı (deneysel): henüz denenmedi</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+renderOpportunities();
+renderOppScatter();
+
+/* ============================================================
+   SANA UYGUN ÜRÜNÜ BUL — 3 sorulu kural-tabanlı öneri sihirbazı.
+   Tamamen gerçek, hesaplanan bir skorlamadır (rastgele/sahte değil) —
+   opportunities dizisindeki gerçek marj/rekabet/tedarik verisini kullanır.
+   ============================================================ */
+const wizardAnswers = { budget:null, priority:null, risk:null };
+
+function trendBadgeFor(o){
+  if(o.cat.includes('Evcil Hayvan')) return 'hot';
+  if(o.cat.includes('Kozmetik')) return 'hot';
+  if(o.cat.includes('Akıllı Ev')) return 'hot';
+  return 'steady';
+}
+
+function scoreForWizard(o){
+  let score = 0;
+  const reasons = [];
+  const marginAvg = liveUsdTryRate ? marginOf(o) : parseStaticMarginAvg(o.margin);
+
+  if(wizardAnswers.budget === 'dusuk'){
+    if(o.izmir){ score += 3; reasons.push('İzmir\'den küçük partiyle başlayabiliyorsun, büyük sermaye gerekmiyor.'); }
+  } else if(wizardAnswers.budget === 'yuksek'){
+    if(!o.izmir){ score += 2; reasons.push('Global toplu alımda birim maliyet daha da düşebilir.'); }
+    else { score += 1; }
+  } else if(wizardAnswers.budget === 'orta'){
+    score += 1.5;
+  }
+
+  if(wizardAnswers.priority === 'hiz'){
+    if(o.izmir){ score += 3; reasons.push('Yerel tedarik sayesinde günler içinde stok alabiliyorsun.'); }
+    else { score += 0.5; }
+  } else if(wizardAnswers.priority === 'marj'){
+    if(marginAvg != null){ score += marginAvg/20; reasons.push(`Tahmini kâr marjı ~%${marginAvg.toFixed(0)} ile listedeki en güçlü seçeneklerden.`); }
+  } else if(wizardAnswers.priority === 'rekabet'){
+    if(o.competition === 'low'){ score += 3; reasons.push('Rekabet düşük — fiyat savaşına daha az giriyorsun.'); }
+    else if(o.competition === 'mid'){ score += 1.5; reasons.push('Rekabet orta seviyede, yönetilebilir.'); }
+  }
+
+  const badge = trendBadgeFor(o);
+  if(wizardAnswers.risk === 'dusuk' && badge === 'steady'){ score += 2; reasons.push('İstikrarlı, sabit talepli bir kategoride — düşük risk.'); }
+  if(wizardAnswers.risk === 'yuksek' && badge === 'hot'){ score += 2; reasons.push('Hızlı büyüyen bir kategoride — yüksek potansiyel, ama daha oynak olabilir.'); }
+
+  return { score, reasons };
+}
+
+function renderWizardResult(){
+  const box = document.getElementById('wizardResult');
+  const answered = Object.values(wizardAnswers).filter(Boolean).length;
+  if(answered < 3){
+    box.className = 'wizard-result';
+    box.innerHTML = `${3-answered} soru daha kaldı — hepsini yanıtlayınca öneri hesaplanır.`;
+    return;
+  }
+
+  const ranked = opportunities.map(o => ({ o, ...scoreForWizard(o) })).sort((a,b)=>b.score-a.score);
+  const winner = ranked[0];
+  const idx = opportunities.indexOf(winner.o);
+
+  box.className = 'wizard-result filled';
+  box.innerHTML = `
+    <div class="wr-title">${winner.o.emoji} ${escapeHtml(winner.o.name)}</div>
+    ${winner.reasons.slice(0,3).map(r=>`<div class="wr-reason">✓ ${escapeHtml(r)}</div>`).join('') || '<div class="wr-reason">Genel kritere göre en dengeli seçenek.</div>'}
+    <button class="btn sm" onclick="openSupplyModal(${idx})">🔎 Tedarikini Araştır</button>
+  `;
+}
+
+document.querySelectorAll('.wizard-chips').forEach(group=>{
+  const q = group.dataset.q;
+  group.querySelectorAll('.wizard-chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      wizardAnswers[q] = chip.dataset.v;
+      group.querySelectorAll('.wizard-chip').forEach(c=>c.classList.remove('picked'));
+      chip.classList.add('picked');
+      renderWizardResult();
+    });
+  });
+});
+
+/* ============================================================
+   SAĞ RAIL: KUR GEÇMİŞİ (30 gün) — frankfurter.app'in ücretsiz zaman
+   serisi endpoint'inden gerçek geçmiş veriyle basit bir sparkline çizer.
+   ============================================================ */
+async function fetchRateHistory(){
+  const box = document.getElementById('rateHistoryBox');
+  const end = new Date();
+  const start = new Date(); start.setDate(end.getDate()-30);
+  const fmt = d => d.toISOString().slice(0,10);
+  try{
+    const r = await fetch(`https://api.frankfurter.app/${fmt(start)}..${fmt(end)}?from=USD&to=TRY`, { signal: AbortSignal.timeout(8000) });
+    if(!r.ok) throw new Error('http');
+    const d = await r.json();
+    const entries = Object.entries(d.rates || {}).sort((a,b)=>a[0]<b[0]?-1:1);
+    if(entries.length < 2) throw new Error('yetersiz veri');
+    const values = entries.map(e=>e[1].TRY);
+    const min = Math.min(...values), max = Math.max(...values);
+    const W=260, H=60, pad=4;
+    const pts = values.map((v,i)=>{
+      const x = pad + (i/(values.length-1))*(W-2*pad);
+      const y = H-pad - ((v-min)/((max-min)||1))*(H-2*pad);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+    const first = values[0], last = values[values.length-1];
+    const change = ((last-first)/first*100);
+    box.innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:60px;display:block;">
+        <polyline points="${pts}" fill="none" stroke="${change>=0?'#ef4444':'#10b981'}" stroke-width="2"/>
+      </svg>
+      <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--text-faint);margin-top:4px;">
+        <span>${entries[0][0]}: ${first.toFixed(2)} TL</span>
+        <span style="color:${change>=0?'#ef4444':'#10b981'};font-weight:700;">${change>=0?'▲':'▼'} %${Math.abs(change).toFixed(1)}</span>
+        <span>${entries[entries.length-1][0]}: ${last.toFixed(2)} TL</span>
+      </div>`;
+  }catch(e){
+    box.innerHTML = `<div style="font-size:10.5px;color:var(--text-faint);">Geçmiş veri alınamadı (dış istek engellenmiş olabilir).</div>`;
+  }
+}
+
+/* ============================================================
+   SAĞ RAIL: EN KÂRLI 3 FIRSAT — mevcut Top5 verisinden, canlı kurla
+   hesaplanan kapı-teslim maliyete göre gerçek zamanlı mini sıralama.
+   ============================================================ */
+function renderTopMarginRail(){
+  const box = document.getElementById('topMarginBox');
+  if(!liveUsdTryRate){
+    box.innerHTML = `<div style="font-size:11px;color:var(--text-faint);">Kur alınınca hesaplanır (üstteki 💱 kutusunu güncelle).</div>`;
+    return;
+  }
+  const ranked = opportunities.map(o=>{
+    const sellMid = parseDollarRangeAvg(o.sellRange); // TL aralığı ortalaması (aynı parser TL için de çalışır)
+    const landed = computeLandedCostNumeric(o);
+    const marginPct = (landed!=null && sellMid) ? ((sellMid-landed)/sellMid*100) : null;
+    return {o, marginPct};
+  }).filter(x=>x.marginPct!=null).sort((a,b)=>b.marginPct-a.marginPct).slice(0,3);
+
+  box.innerHTML = ranked.map((r,i)=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;${i<ranked.length-1?'border-bottom:1px solid var(--border);':''}">
+      <span style="font-size:11.5px;color:var(--text-dim);">${r.o.emoji} ${escapeHtml(r.o.name.length>28?r.o.name.slice(0,28)+'…':r.o.name)}</span>
+      <span style="font-size:12px;font-weight:700;color:${r.marginPct>=0?'var(--green)':'var(--red)'};">%${r.marginPct.toFixed(0)}</span>
+    </div>`).join('') || `<div style="font-size:11px;color:var(--text-faint);">Hesaplanamadı.</div>`;
+}
+
+
+/* ============================================================
+   SAĞ RAIL: KOMİSYON SEVİYESİ REFERANSI
+   Kesin yüzdeler sık değiştiği ve satıcı seviyesine göre farklılaştığı için
+   BİLEREK sayı vermiyorum — sadece bilinen göreli sıralamayı gösteriyorum.
+   ============================================================ */
+const commissionRef = [
+  { cat:'Elektronik & Teknoloji', level:'low', text:'Görece düşük', pct:32 },
+  { cat:'Ev & Yaşam', level:'mid', text:'Orta', pct:60 },
+  { cat:'Kozmetik & Kişisel Bakım', level:'mid', text:'Orta', pct:64 },
+  { cat:'Moda & Giyim / Ayakkabı', level:'high', text:'Görece yüksek', pct:92 },
+  { cat:'Aksesuar / Takı', level:'high', text:'Görece yüksek', pct:88 }
+];
+document.getElementById('commBox').innerHTML = commissionRef.map(c=>`
+  <div class="comm-bar-row">
+    <div class="clbl"><span>${escapeHtml(c.cat)}</span><b>${c.text}</b></div>
+    <div class="comm-track"><div class="comm-fill ${c.level}" style="width:${c.pct}%;"></div></div>
+  </div>
+`).join('');
+
+/* ---------- Hızlı Kâr Hesaplayıcı (rail) ---------- */
+function calcMargin(){
+  const sell = parseFloat(document.getElementById('mc_sell').value) || 0;
+  const cost = parseFloat(document.getElementById('mc_cost').value) || 0;
+  const ship = parseFloat(document.getElementById('mc_ship').value) || 0;
+  const commPct = parseFloat(document.getElementById('mc_comm').value) || 0;
+  const box = document.getElementById('mcResult');
+
+  if(!sell){ box.className='mc-result'; box.innerHTML = 'Değerleri gir, anında hesaplansın.'; return; }
+
+  const commTL = sell * (commPct/100);
+  const net = sell - cost - ship - commTL;
+  const marginPct = sell > 0 ? (net/sell*100) : 0;
+
+  box.className = 'mc-result filled';
+  box.innerHTML = `
+    <div class="mc-row"><span>Komisyon (%${commPct})</span><b>-${commTL.toFixed(0)} TL</b></div>
+    <div class="mc-row"><span>Tedarik + Kargo</span><b>-${(cost+ship).toFixed(0)} TL</b></div>
+    <div class="mc-final">
+      <span class="lbl">Net Kâr / adet</span>
+      <span class="val ${net>=0?'pos':'neg'}">${net.toFixed(0)} TL (%${marginPct.toFixed(0)})</span>
+    </div>`;
+}
+['mc_sell','mc_cost','mc_ship','mc_comm'].forEach(id=>{
+  document.getElementById(id).addEventListener('input', calcMargin);
+});
+
+/* ---------- Kâr hesaplayıcı: ürün/toptancı seçince tedarik maliyetini otomatik doldur ---------- */
+function populateMcProductSelect(){
+  const sel = document.getElementById('mc_product');
+  const prevValue = sel.value;
+  let html = '<option value="">— Elle gireceğim —</option>';
+
+  html += '<optgroup label="🏆 Top 5 Fırsat (Kapı Teslim Tahmini)">';
+  opportunities.forEach((o,i)=>{
+    const landed = computeLandedCostNumeric(o);
+    if(landed == null) return;
+    const sellMid = parseDollarRangeAvg(o.sellRange);
+    html += `<option value="opp:${i}" data-cost="${landed.toFixed(0)}" data-sell="${sellMid?sellMid.toFixed(0):''}">${escapeHtml(o.emoji+' '+o.name)} — ~${landed.toFixed(0)} TL</option>`;
+  });
+  html += '</optgroup>';
+
+  html += '<optgroup label="📍 Türkiye Toptancıları (Tahmini Birim Fiyat)">';
+  wholesalers.forEach((w,i)=>{
+    html += `<option value="w:${i}" data-cost="${w.priceAvg}" data-sell="">${escapeHtml(w.emoji+' '+w.name+' ('+w.city+')')} — ~${w.priceAvg} TL</option>`;
+  });
+  html += '</optgroup>';
+
+  sel.innerHTML = html;
+  if([...sel.options].some(o=>o.value===prevValue)) sel.value = prevValue;
+}
+
+document.getElementById('mc_product').addEventListener('change', (e)=>{
+  const opt = e.target.selectedOptions[0];
+  if(!opt || !opt.value) return;
+  const cost = opt.dataset.cost;
+  const sell = opt.dataset.sell;
+  if(cost) document.getElementById('mc_cost').value = cost;
+  const sellField = document.getElementById('mc_sell');
+  if(sell && !sellField.value) sellField.value = sell;
+  calcMargin();
+});
+
+// customsCat -> bilinen göreli komisyon seviyesi eşlemesi (commissionRef ile aynı mantık)
+const CUSTOMS_TO_COMM_LEVEL = {
+  elektronik:{level:'low', text:'görece düşük'},
+  ev:{level:'mid', text:'orta'},
+  kozmetik:{level:'mid', text:'orta'},
+  oyuncak:{level:'mid', text:'orta'},
+  tekstil:{level:'high', text:'görece yüksek'},
+  aksesuar:{level:'high', text:'görece yüksek'}
+};
+
+function openSupplyModal(idx){
+  const o = opportunities[idx];
+  document.getElementById('supplyModalTitle').textContent = `Tedarik Ara — ${o.name}`;
+  const q = encodeURIComponent(o.name);
+
+  const links = [
+    { key:'alibaba', name:'Alibaba', icon:'🟥', url:`https://www.alibaba.com/trade/search?SearchText=${q}`,
+      badge:'👍 Toplu alımda genelde en uygun',
+      desc:'Üretici/toptancı odaklı B2B platform', tags:['Trade Assurance ödeme güvencesi','Numune talep edilebilir', o.global.moq] },
+    { key:'aliexpress', name:'AliExpress', icon:'🟦', url:`https://www.aliexpress.com/wholesale?SearchText=${q}`,
+      badge:'🧪 Numune / tek-az adet için',
+      desc:'Perakende-toptan karışık, bireysel alıcı dostu', tags:['Genelde MOQ yok','Test/numune için ideal','Kargo süresi görece uzun'] },
+    { key:'trendyol', name:'Trendyol', icon:'🟠', url:`https://www.trendyol.com/sr?q=${q}`,
+      desc:'Rekabet ve fiyat araştırması için — Türkiye\'nin en büyük pazaryeri', tags:['En yüksek trafik', `Bu kategoride komisyon: ${(CUSTOMS_TO_COMM_LEVEL[o.customsCat]||{text:'orta'}).text}`,'Hızlı teslimat beklentisi yüksek'] },
+    { key:'hepsiburada', name:'Hepsiburada', icon:'🟧', url:`https://www.hepsiburada.com/ara?q=${q}`,
+      desc:'Rekabet araştırması için — teknoloji ağırlıklı, güçlü lojistik ağı', tags:['HepsiJet hızlı kargo ağı','Elektronikte özellikle güçlü'] },
+    { key:'amazon', name:'Amazon TR', icon:'🟨', url:`https://www.amazon.com.tr/s?k=${q}`,
+      desc:'Rekabet araştırması için — uluslararası görünürlük sağlar', tags:['FBA depolama/kargo hizmeti var','Giriş süreci diğerlerine göre daha bürokratik'] }
+  ];
+
+  document.getElementById('marketlinksBox').innerHTML = links.map(l=>
+    `<a class="marketlink detailed" href="${l.url}" target="_blank" rel="noopener">
+       <div class="ml-head">
+         <span class="ml-name">${l.icon} ${l.name}</span>
+         <span class="arrow">↗</span>
+       </div>
+       <div class="ml-desc">${escapeHtml(l.desc)}</div>
+       <div class="ml-tags">${l.tags.map(t=>`<span class="ml-tag">${escapeHtml(t)}</span>`).join('')}</div>
+       ${l.badge ? `<div class="ml-badge">${l.badge}</div>` : ''}
+     </a>`
+  ).join('');
+
+  // 🤖 Algoritmik analiz — canlı fiyat karşılaştırması DEĞİL, bilinen platform
+  // yapılarına (MOQ, komisyon seviyesi, rekabet) dayanan kural tabanlı bir öneri.
+  const comm = CUSTOMS_TO_COMM_LEVEL[o.customsCat] || {level:'mid', text:'orta'};
+  const compTextMap = {low:'düşük', mid:'orta', high:'yüksek'};
+  let analysis = document.getElementById('supplyAnalysis');
+  if(!analysis){
+    analysis = document.createElement('div');
+    analysis.id = 'supplyAnalysis';
+    analysis.className = 'ai-note';
+    analysis.style.marginBottom = '14px';
+    document.getElementById('marketlinksBox').insertAdjacentElement('beforebegin', analysis);
+  }
+  analysis.innerHTML = `🤖 <b>Tedarik Analizi:</b> ${o.global.moq} — bu genelde <b>Alibaba'yı</b> toplu alımda
+    daha avantajlı kılar; az adetle test etmek istiyorsan MOQ şartı olmayan <b>AliExpress</b> daha mantıklı olur, birim fiyat biraz daha yüksek gelir.
+    Satış tarafında bu kategoride pazaryeri komisyonu <b>${comm.text}</b> seviyede ve rekabet
+    <b>${compTextMap[o.competition]}</b> — bu ikisi birlikte kâr marjını en çok etkileyen faktörler, fiyatını belirlerken ikisini de hesaba kat.
+    <div style="font-size:10px;color:var(--text-faint);margin-top:6px;font-weight:400;">
+      Bu bir kural tabanlı öneri, canlı fiyat karşılaştırması değil — linklere tıklayıp gerçek anlık fiyatları kendin teyit etmelisin.
+    </div>`;
+
+  openModal('supplyModal');
+}
+
+/* ============================================================
+   CANLI DOLAR KURU — tek merkezi fonksiyon, tüm widget'ları besler.
+   Ücretsiz, anahtarsız iki açık API sırayla denenir (frankfurter.app, open.er-api.com).
+   ============================================================ */
+async function fetchUsdTry(){
+  try{
+    const r = await fetch('https://api.frankfurter.app/latest?from=USD&to=TRY', { signal: AbortSignal.timeout(8000) });
+    if(r.ok){ const d = await r.json(); if(d?.rates?.TRY) return d.rates.TRY; }
+  }catch(e){}
+  try{
+    const r = await fetch('https://open.er-api.com/v6/latest/USD', { signal: AbortSignal.timeout(8000) });
+    if(r.ok){ const d = await r.json(); if(d?.rates?.TRY) return d.rates.TRY; }
+  }catch(e){}
+  return null;
+}
+
+async function refreshEverything(triggeredByMainButton){
+  const btn = document.getElementById('refreshBtn');
+  const label = document.getElementById('lastCheckLabel');
+  const railBtn = document.getElementById('railRateBtn');
+  const railRate = document.getElementById('railRate');
+  const railSub = document.getElementById('railRateSub');
+  const status = document.getElementById('rateStatus');
+
+  if(triggeredByMainButton){ btn.disabled = true; btn.textContent = '🔄 Kur alınıyor…'; label.textContent = 'Kur güncelleniyor…'; }
+  if(railBtn) railBtn.disabled = true;
+
+  const rate = await fetchUsdTry();
+  const now = new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+
+  if(rate){
+    liveUsdTryRate = rate;
+    const rateInput = document.getElementById('c_rate');
+    if(rateInput) rateInput.value = rate.toFixed(2);
+    if(status) status.textContent = `✓ frankfurter.app'ten alındı · ${now}`;
+    if(railRate) railRate.textContent = rate.toFixed(2) + ' TL';
+    if(railSub) railSub.textContent = 'Son güncelleme: ' + now;
+
+    const swapped = evaluateSwaps();
+    if(swapped.length > 0){
+      const msg = swapped.map(s=>`"${s.from}" yerine "${s.to}" (+${s.diff} puan, kur+mevsim bileşik)`).join(' · ');
+      if(label) label.textContent = `🔄 Kur güncellendi (${now}) — kategori değişti: ${msg}`;
+    } else if(label){
+      label.textContent = `Kur güncellendi (${now}) — kartlardaki "Kapı Teslim" rakamları yenilendi`;
+    }
+  } else {
+    if(status) status.textContent = '⚠ Kur alınamadı. Bu sayfa Claude önizlemesinde açıksa dış istekler engelleniyor olabilir — dosyayı indirip kendi tarayıcında açmayı dene.';
+    if(railRate) railRate.textContent = '— TL';
+    if(railSub) railSub.textContent = 'Alınamadı — indirip kendi tarayıcında dene';
+    if(label) label.textContent = 'Kur alınamadı (bkz. not) — statik tahminler geçerli';
+  }
+
+  renderOpportunities(); // kartlardaki "Kapı Teslim Tahmini" rakamlarını yeni kurla yeniden çizer
+  renderOppScatter();
+  renderTopMarginRail();
+  populateMcProductSelect();
+  if(triggeredByMainButton || !document.getElementById('rateHistoryBox').dataset.loaded){
+    fetchRateHistory();
+    document.getElementById('rateHistoryBox').dataset.loaded = '1';
+  }
+
+  if(triggeredByMainButton){ btn.disabled = false; btn.textContent = '🔄 Verileri Güncelle'; }
+  if(railBtn) railBtn.disabled = false;
+}
+
+document.getElementById('refreshBtn').addEventListener('click', ()=>refreshEverything(true));
+document.getElementById('railRateBtn').addEventListener('click', ()=>refreshEverything(false));
+document.getElementById('rateRefreshBtn').addEventListener('click', ()=>refreshEverything(false));
+
+refreshEverything(false); // sayfa açılınca bir kez otomatik dener
+
+/* ============================================================
+   CANLI TARAMA — kullanıcının kendi deploy ettiği backend'e (Playwright
+   scraper) istek atar. Bu, ücretsiz proxy denemelerinden farklı: gerçek
+   bir sunucu, gerçek bir tarayıcı motoruyla çalıştığı için güvenilir
+   sonuç verir — TEK ŞART kullanıcının onu deploy etmiş olması.
+   ============================================================ */
+document.getElementById('liveScrapeSetupLink').addEventListener('click', ()=>{
+  alert(
+    'Nasıl kurulur (özet):\n\n' +
+    '1) Bu sohbette paylaştığım "top5-scraper" klasöründeki dosyaları indir\n' +
+    '2) GitHub\'a yükle (ücretsiz hesap yeterli)\n' +
+    '3) Render.com\'da ücretsiz bir "Web Service" olarak deploy et\n' +
+    '4) Sana verdiği URL\'i (https://...onrender.com) buradaki kutuya yapıştır\n' +
+    '5) "Şimdi Tara" butonuna bas\n\n' +
+    'Detaylı adım adım rehber indirdiğin klasördeki README.md dosyasında.'
+  );
+});
+
+document.getElementById('liveScrapeBtn').addEventListener('click', async ()=>{
+  const btn = document.getElementById('liveScrapeBtn');
+  const status = document.getElementById('liveScrapeStatus');
+  const resultsWrap = document.getElementById('liveScrapeResults');
+  const resultsBox = document.getElementById('liveScrapeResultsBox');
+  let baseUrl = document.getElementById('liveScrapeUrl').value.trim().replace(/\/+$/,'');
+
+  if(!baseUrl){
+    status.textContent = '⚠ Önce backend URL\'ini yapıştır.';
+    return;
+  }
+  if(!/^https?:\/\//i.test(baseUrl)) baseUrl = 'https://' + baseUrl;
+
+  btn.disabled = true;
+  btn.textContent = '🔄 Taranıyor…';
+  status.textContent = 'İstek gönderildi — ücretsiz sunucu uykudaysa uyanması + tarama toplam 1-3 dakika sürebilir, sabırlı ol…';
+  resultsWrap.style.display = 'block';
+  resultsBox.innerHTML = `<div style="font-size:12px;color:var(--text-faint);">Bekleniyor…</div>`;
+
+  try{
+    const res = await fetch(`${baseUrl}/api/top5`, { signal: AbortSignal.timeout(300000) }); // 5 dk üst sınır
+    if(!res.ok) throw new Error('Sunucu hatası: ' + res.status);
+    const data = await res.json();
+
+    if(!data.results || data.results.length === 0){
+      throw new Error('Sonuç boş döndü.');
+    }
+
+    resultsBox.innerHTML = data.results.map(cat => {
+      if(!cat.products || cat.products.length === 0){
+        return `<div class="ls-cat-block"><div class="ls-cat-title">${escapeHtml(cat.category)}</div>
+          <div class="ls-empty-cat">Bu kategoride ürün çekilemedi ${cat.error ? '('+escapeHtml(cat.error)+')' : '— SELECTORS güncellemesi gerekebilir, README\'ye bak'}.</div></div>`;
+      }
+      return `<div class="ls-cat-block">
+        <div class="ls-cat-title">${escapeHtml(cat.category)}</div>
+        <div class="ls-grid">
+          ${cat.products.map(p => `
+            <a class="ls-card" href="${p.link || '#'}" target="_blank" rel="noopener">
+              ${p.image ? `<img src="${p.image}" alt="" loading="lazy" onerror="this.style.display='none'">` : ''}
+              <div class="ls-body">
+                <div class="ls-title">${escapeHtml(p.title || 'Ürün')}</div>
+                <div class="ls-price">${escapeHtml(p.price || '—')}</div>
+              </div>
+            </a>`).join('')}
+        </div>
+      </div>`;
+    }).join('');
+
+    const when = new Date(data.updatedAt).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+    status.textContent = `✓ Tarama tamamlandı (${when}) — ${(data.tookMs/1000).toFixed(0)} saniye sürdü.`;
+
+  }catch(e){
+    resultsBox.innerHTML = `<div class="ls-empty-cat">Tarama başarısız: <b>${escapeHtml(e.message)}</b><br><br>
+      Olası sebepler: backend henüz deploy edilmemiş, URL yanlış yapıştırılmış, ücretsiz sunucu ilk
+      uyanışta zaman aşımına uğradı (tekrar dene), ya da Trendyol'un sayfa yapısı değişti (README'deki
+      SELECTORS güncelleme adımına bak).</div>`;
+    status.textContent = '⚠ Başarısız oldu.';
+  }
+
+  btn.disabled = false;
+  btn.textContent = '🔍 Şimdi Tara (1-3 dk sürebilir)';
+});
+
+/* ---------- Deneysel: rakip fiyatı yakalamayı dener (genelde başarısız olur, bilerek düşük profil) ---------- */
+async function fetchViaProxies(url){
+  const proxies = [
+    // r.jina.ai: ücretsiz "Reader" servisi, hedef sayfayı GERÇEK TARAYICIYLA render edip
+    // temiz metne çevirir — JS ile yüklenen (Trendyol gibi) sitelerde en yüksek başarı şansı bu.
+    u => 'https://r.jina.ai/' + u,
+    u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
+    u => 'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(u),
+    u => 'https://corsproxy.io/?url=' + encodeURIComponent(u)
+  ];
+  for(const buildUrl of proxies){
+    try{
+      const res = await fetch(buildUrl(url), { signal: AbortSignal.timeout(14000) });
+      if(!res.ok) continue;
+      const text = await res.text();
+      if(text && text.length > 200) return text;
+    }catch(e){ continue; }
+  }
+  return null;
+}
+
+function setLiveBadge(i, state, text){
+  const el = document.getElementById('liveBadge-'+i);
+  if(!el) return;
+  el.className = 'live-badge ' + state;
+  el.textContent = text;
+}
+
+async function checkOneOpportunity(o, i){
+  setLiveBadge(i, 'checking', '🔄 deneniyor…');
+  const url = 'https://www.trendyol.com/sr?q=' + encodeURIComponent(o.name.split(' ').slice(0,3).join(' '));
+  try{
+    const html = await fetchViaProxies(url);
+    if(!html) throw new Error('proxy yok');
+    const matches = [...html.matchAll(/(\d{2,5}(?:[.,]\d{2})?)\s?TL/g)].map(m=>parseFloat(m[1].replace(',', '.')));
+    const plausible = matches.filter(v => v > 20 && v < 20000);
+    if(plausible.length >= 3){
+      plausible.sort((a,b)=>a-b);
+      const median = plausible[Math.floor(plausible.length/2)];
+      setLiveBadge(i, 'ok', `✓ yakalandı ~${median.toFixed(0)} TL`);
+    } else {
+      setLiveBadge(i, 'fail', 'yakalanamadı — linke tıkla');
+    }
+  }catch(err){
+    setLiveBadge(i, 'fail', 'yakalanamadı — linke tıkla');
+  }
+}
+
+document.addEventListener('click', (e)=>{
+  if(e.target.matches('.live-badge')){
+    const i = parseInt(e.target.id.replace('liveBadge-',''));
+    if(!isNaN(i)) checkOneOpportunity(opportunities[i], i);
+  }
+});
+
+/* ============================================================
+   SAYFA 2: İZMİR TOPTANCILARI — GERÇEK VERİ + SÜRÜKLE-BIRAK
+   Google Places'ten alınmış, halka açık gerçek işletme kayıtları.
+   ============================================================ */
+const wholesalers = [
+  // --- İZMİR ---
+  { name:'Cantekin Tekstil Manifatura', city:'İzmir', region:'Kemeraltı, Hisarönü', category:'Kumaş / Manifatura', emoji:'🧵', color:'#ef4444',
+    tags:['Kumaş toptan','Manifatura','Perde/döşemelik'], phone:'0232 441 37 55',
+    address:'Konak Mah., İpek Pazarı Cd. No:22 Hisarönü, Konak/İzmir', pos:[20,82],
+    priceEst:'~45 – 90 TL / metre', priceAvg:67 },
+  { name:'İnci Çamaşır San. ve Tic. Ltd. Şti.', city:'İzmir', region:'Kemeraltı Çarşısı', category:'İç Giyim / Çamaşır', emoji:'👕', color:'#ef4444',
+    tags:['Toptan iç giyim','Çamaşır'], phone:'0232 425 83 87',
+    address:'Kemeraltı Çarşısı, Anafartalar Cd. No:445 D:2, Konak/İzmir', pos:[28,86],
+    priceEst:'~35 – 70 TL / adet', priceAvg:52 },
+  { name:'Ümit Kuruyemiş Gıda Çarşısı', city:'İzmir', region:'Halkapınar', category:'Baharat & Kuruyemiş', emoji:'🌶️', color:'#f59e0b',
+    tags:['Kuruyemiş toptan','Baharat','Kuru gıda'], phone:'0232 459 46 79',
+    address:'Halkapınar Mah., 1203/9. Sk. No:6/A, Konak/İzmir', pos:[36,72],
+    priceEst:'~180 – 450 TL / kg', priceAvg:315 },
+  { name:'Cixx Erkek Giyim Toptancısı', city:'İzmir', region:'Konak, Kestelli', category:'Erkek Giyim', emoji:'👔', color:'#ef4444',
+    tags:['Gömlek','Pantolon','Toplu üretim'], phone:'0232 483 44 40',
+    address:'Konak Mah., Kestelli Cd. No:22, Konak/İzmir', pos:[18,92],
+    priceEst:'~120 – 280 TL / adet', priceAvg:200 },
+  { name:'Bijuterix (Çelik Takı Toptan Satışı)', city:'İzmir', region:'Konak, Yenigün', category:'Takı / Bijuteri', emoji:'💍', color:'#10b981',
+    tags:['Çelik takı','Xuping','Bijuteri'], phone:'0541 476 35 99',
+    address:'Yenigün Mah., 913. Sk. No:44 D:32, Konak/İzmir', pos:[24,94],
+    priceEst:'~15 – 60 TL / adet', priceAvg:38 },
+  { name:'Trendella Toptan Perakende Ayakkabı', city:'İzmir', region:'Işıkkent Ayakkabıcılar Sitesi', category:'Kadın Ayakkabı', emoji:'👟', color:'#3b82f6',
+    tags:['Topuklu ayakkabı','Sandalet','Babet'], phone:'0507 626 36 35',
+    address:'Egemenlik Mah., 6112. Sk. No:36, Işıkkent Ayakkabıcılar Sitesi, Bornova/İzmir', pos:[30,86],
+    priceEst:'~180 – 260 TL / adet', priceAvg:220 },
+  { name:'Ertuğrul Deri', city:'İzmir', region:'Işıkkent Ayakkabıcılar Sitesi', category:'Deri Çanta', emoji:'👜', color:'#a855f7',
+    tags:['El yapımı çanta','Deri ceket','İmalatçı'], phone:'0232 436 42 60',
+    address:'Egemenlik Mah., 6122. Sk. No:15, Işıkkent Ayakkabıcılar Sitesi, Bornova/İzmir', pos:[36,82],
+    priceEst:'~280 – 420 TL / adet', priceAvg:350 },
+  { name:'Aladağ Çanta', city:'İzmir', region:'Işıkkent Ayakkabıcılar Sitesi', category:'Çanta & Cüzdan', emoji:'👛', color:'#a855f7',
+    tags:['Toptan çanta','Cüzdan','Bavul'], phone:'0232 436 02 19',
+    address:'Egemenlik Mah., 6121. Sk., Işıkkent Ayakkabıcılar Sitesi, Bornova/İzmir', pos:[32,92],
+    priceEst:'~150 – 320 TL / adet', priceAvg:235 },
+
+  // --- İSTANBUL ---
+  { name:'Merter Toptan Tekstil Caddesi', city:'İstanbul', region:'Merter, Güngören', category:'Hazır Giyim / Tekstil', emoji:'🧵', color:'#ef4444',
+    tags:['Kadın/erkek giyim','İhracat kalite','Seri üretim'], phone:'0543 405 07 10',
+    address:'Mehmet Nesih Özmen Mah., 34173 Güngören/İstanbul', pos:[62,23],
+    priceEst:'~80 – 220 TL / adet (ürüne göre)', priceAvg:150 },
+  { name:'Toptancımburada.com (Gedikpaşa)', city:'İstanbul', region:'Gedikpaşa, Fatih', category:'Ayakkabı', emoji:'👞', color:'#3b82f6',
+    tags:['Toptan ayakkabı','İmalatçı','Web sitesi var'], phone:'0505 994 56 77',
+    address:'Emin Sinan Mah., Pertevpaşa Sk. No:9, 34126 Fatih/İstanbul', pos:[72,25],
+    priceEst:'~150 – 350 TL / adet', priceAvg:250 },
+  { name:'Karma Bijuteri', city:'İstanbul', region:'Tahtakale, Fatih', category:'Takı / Hediyelik', emoji:'💍', color:'#10b981',
+    tags:['Bijuteri','Hediyelik eşya','Çeşit fazla'], phone:'0531 991 19 52',
+    address:'Demirtaş Mah., Ord. Prof. Dr. Cemil Birsel Cd. No:18, 34116 Fatih/İstanbul', pos:[66,19],
+    priceEst:'~10 – 55 TL / adet', priceAvg:32 },
+  { name:'Arslan Spices (Mısır Çarşısı)', city:'İstanbul', region:'Eminönü, Fatih', category:'Baharat & Kuruyemiş', emoji:'🌶️', color:'#f59e0b',
+    tags:['Baharat','Kuru gıda','Turistik+toptan'], phone:'0212 522 95 89',
+    address:'Mısır Çarşısı İçi No:39, Rüstem Paşa, 34899 Fatih/İstanbul', pos:[74,21],
+    priceEst:'~200 – 500 TL / kg (baharat çeşidine göre)', priceAvg:340 },
+
+  // --- BURSA ---
+  { name:'Evnur Toptan Ev Tekstil', city:'Bursa', region:'Osmangazi', category:'Ev Tekstili / Nevresim', emoji:'🛏️', color:'#a855f7',
+    tags:['Çeyiz seti','Nevresim','Toptan ihracat'], phone:'0224 272 62 00',
+    address:'Fatih Mah., İstanbul Cd. No:307, 16200 Osmangazi/Bursa', pos:[66,42],
+    priceEst:'~250 – 600 TL / set', priceAvg:400 },
+  { name:'Bursa Başkan Havlu Tekstil', city:'Bursa', region:'Havlucular Çarşısı', category:'Havlu / Bornoz', emoji:'🧺', color:'#a855f7',
+    tags:['Havlu imalatı','Bornoz','Toptan'], phone:'0507 342 06 61',
+    address:'Havlucular Çarşısı, Ulucami Batısı, Köfüncüler Sk. No:26, Osmangazi/Bursa', pos:[76,48],
+    priceEst:'~90 – 220 TL / adet', priceAvg:150 },
+
+  // --- DENİZLİ ---
+  { name:'Özay Tekstil (Havlu/Bornoz/Nevresim)', city:'Denizli', region:'Merkezefendi', category:'Ev Tekstili', emoji:'🛁', color:'#a855f7',
+    tags:['Havlu stok','Bornoz','Lastikli çarşaf'], phone:'0553 836 56 20',
+    address:'Eskihisar Mah., 8025. Sk. No:2/A, 20020 Merkezefendi/Denizli', pos:[65,98],
+    priceEst:'~70 – 180 TL / adet', priceAvg:120 },
+  { name:'Ali Erdem Tekstil', city:'Denizli', region:'Merkezefendi', category:'Havlu / Bornoz / Nevresim', emoji:'🧻', color:'#a855f7',
+    tags:['Havlu','Bornoz','Nevresim toptan'], phone:'0258 371 72 78',
+    address:'Şemikler Mah., 2618. Sk. No:5, 20085 Merkezefendi/Denizli', pos:[77,106],
+    priceEst:'~65 – 170 TL / adet', priceAvg:115 },
+
+  // --- GAZİANTEP ---
+  { name:'Coppersmith Bazaar', city:'Gaziantep', region:'Bakırcılar Çarşısı, Şahinbey', category:'Bakır El Sanatları / Hediyelik', emoji:'🔔', color:'#f59e0b',
+    tags:['El yapımı bakır','Hediyelik','İhracat'], phone:'0536 554 72 64',
+    address:'Boyacı Mah., Eskici Çarşısı Sk., 27400 Şahinbey/Gaziantep', pos:[260,114],
+    priceEst:'~150 – 800 TL / adet (ürün boyutuna göre)', priceAvg:400 },
+  { name:'DAİ Ticaret Bakırcılık', city:'Gaziantep', region:'Bakırcılar Çarşısı, Şahinbey', category:'Bakır Ürünleri', emoji:'🫖', color:'#f59e0b',
+    tags:['Bakır tepsi/tencere','Toptan/online satış'], phone:'0538 886 20 27',
+    address:'Boyacı Mah., Eskici Çarşısı Sk., 27400 Şahinbey/Gaziantep', pos:[272,124],
+    priceEst:'~180 – 900 TL / adet', priceAvg:450 }
+];
+
+const CITIES = ['Tümü', ...new Set(wholesalers.map(w=>w.city))];
+let activeCity = 'Tümü';
+
+function renderCityFilter(){
+  const box = document.getElementById('cityFilter');
+  box.innerHTML = CITIES.map(c=>
+    `<span class="city-chip ${c===activeCity?'active':''}" data-city="${escapeHtml(c)}">${c==='Tümü' ? '🇹🇷 Tümü' : c}</span>`
+  ).join('');
+  box.querySelectorAll('.city-chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      activeCity = chip.dataset.city;
+      renderCityFilter();
+      renderWholesalers();
+    });
+  });
+}
+
+const wList = document.getElementById('wcardList');
+const mapBox = document.getElementById('mapBox');
+
+function renderWholesalers(){
+  wList.innerHTML = '';
+  mapBox.querySelectorAll('.pin, .pin-label').forEach(el=>el.remove());
+
+  wholesalers.forEach((w, idx)=>{
+    const visible = activeCity === 'Tümü' || w.city === activeCity;
+    const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(w.name + ', ' + w.address)}`;
+
+    // harita pini — filtre dışındaysa soluk göster, tamamen gizleme (bağlam için)
+    // tıklanınca doğrudan Google Maps'te bu işletmeyi açar — tek tek adres aratmana gerek kalmaz.
+    const pin = document.createElement('div');
+    pin.className = 'pin';
+    pin.style.left = (w.pos[0]/440*100) + '%';
+    pin.style.top = (w.pos[1]/150*100) + '%';
+    pin.style.color = w.color;
+    pin.style.background = w.color;
+    pin.style.opacity = visible ? '1' : '0.15';
+    pin.style.cursor = 'pointer';
+    pin.title = w.name + ' · ' + w.city + ' — haritada açmak için tıkla';
+    pin.addEventListener('click', ()=> window.open(mapsUrl, '_blank'));
+    mapBox.appendChild(pin);
+
+    if(visible){
+      const label = document.createElement('div');
+      label.className = 'pin-label';
+      label.style.left = (w.pos[0]/440*100) + '%';
+      label.style.top = (w.pos[1]/150*100) + '%';
+      label.textContent = w.region;
+      mapBox.appendChild(label);
+    }
+
+    if(!visible) return;
+
+    const card = document.createElement('div');
+    card.className = 'wcard';
+    card.draggable = true;
+    card.dataset.idx = idx;
+    card.innerHTML = `
+      <div class="thumb">${w.emoji}</div>
+      <div class="info">
+        <h4>${escapeHtml(w.name)} <span class="tag" style="background:var(--bg);color:var(--text-faint);">${escapeHtml(w.city)}</span></h4>
+        <div class="meta">${escapeHtml(w.region)} · ${escapeHtml(w.category)}</div>
+        <div class="meta" style="margin-bottom:5px;">${escapeHtml(w.address)}</div>
+        <div class="meta" style="margin-bottom:5px;color:var(--text-dim);">💰 Tahmini fiyat: <b style="color:var(--text);">${escapeHtml(w.priceEst)}</b></div>
+        <div class="tags">${w.tags.map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>
+      </div>
+      <div class="contact">
+        <a href="tel:${w.phone.replace(/\s/g,'')}" style="color:var(--blue);text-decoration:none;font-weight:700;">📞 ${escapeHtml(w.phone)}</a>
+        <a href="${mapsUrl}" target="_blank" rel="noopener" style="color:var(--purple);text-decoration:none;font-weight:700;font-size:11px;margin-top:6px;display:block;">📍 Haritada Aç</a>
+      </div>`;
+    card.addEventListener('dragstart', e=>{ e.dataTransfer.setData('text/plain', idx); });
+    wList.appendChild(card);
+  });
+
+  if(wList.children.length === 0){
+    wList.innerHTML = `<div class="top5-empty">${escapeHtml(activeCity)} için listelenmiş toptancı yok — "Tümü"ne dön.</div>`;
+  }
+}
+
+renderCityFilter();
+renderWholesalers();
+populateMcProductSelect();
+
+const dropzone = document.getElementById('dropzone');
+const dzContent = document.getElementById('dzContent');
+const savedList = new Set();
+
+dropzone.addEventListener('dragover', e=>{ e.preventDefault(); dropzone.classList.add('over'); });
+dropzone.addEventListener('dragleave', ()=> dropzone.classList.remove('over'));
+dropzone.addEventListener('drop', e=>{
+  e.preventDefault();
+  dropzone.classList.remove('over');
+  const idx = e.dataTransfer.getData('text/plain');
+  if(idx === '' || savedList.has(idx)) return;
+  savedList.add(idx);
+  renderDropzone();
+});
+
+function renderDropzone(){
+  if(savedList.size === 0){
+    dzContent.innerHTML = 'Buraya toptancı kartı sürükle… (2+ eklersen otomatik karşılaştırma tablosu çıkar)';
+    return;
+  }
+  const items = [...savedList].map(idx => ({idx, w: wholesalers[idx]})).sort((a,b)=>a.w.priceAvg-b.w.priceAvg);
+
+  if(items.length === 1){
+    const {idx, w} = items[0];
+    dzContent.innerHTML = `<span class="dz-chip">${w.emoji} ${escapeHtml(w.name)} · ${escapeHtml(w.priceEst)}
+      <span class="dz-remove" onclick="removeFromDropzone(${idx})" title="Kaldır">✕</span></span>
+      <div style="font-size:10.5px;color:var(--text-faint);margin-top:6px;">Karşılaştırma görmek için en az 1 tane daha sürükle.</div>`;
+    return;
+  }
+
+  const cheapestName = items[0].w.name;
+  dzContent.innerHTML = `
+    <table class="dz-table">
+      <thead><tr><th></th><th>İşletme</th><th>Kategori</th><th>Tah. Fiyat</th><th>Ara</th><th></th></tr></thead>
+      <tbody>
+        ${items.map(({idx, w})=>`
+          <tr class="${w.name===cheapestName?'cheapest':''}">
+            <td>${w.emoji}</td>
+            <td>${escapeHtml(w.name)}</td>
+            <td>${escapeHtml(w.category)}</td>
+            <td>${escapeHtml(w.priceEst)}</td>
+            <td><a href="tel:${w.phone.replace(/\s/g,'')}">📞</a></td>
+            <td><span class="dz-remove" onclick="removeFromDropzone(${idx})" title="Kaldır">✕</span></td>
+          </tr>`).join('')}
+      </tbody>
+    </table>
+    <div class="dz-summary">💰 En uygun görünen: ${escapeHtml(cheapestName)} — önce onu aramanı öneririm.</div>
+    <div style="font-size:10px;color:var(--text-faint);margin-top:4px;">
+      Fiyatlar kategori bazlı kaba tahmindir, işletmeye özel doğrulanmış teklif değildir — kesin fiyatı telefonla teyit et.
+    </div>`;
+}
+
+function removeFromDropzone(idx){
+  savedList.delete(String(idx));
+  renderDropzone();
+}
+
+/* ============================================================
+   SAYFA 3: GÜMRÜK HESAPLA
+   ============================================================ */
+const HANDLING_FEE_TL = 45;
+
+document.getElementById('calcBtn').addEventListener('click', ()=>{
+  const price = parseFloat(document.getElementById('c_price').value);
+  const rate  = parseFloat(document.getElementById('c_rate').value);
+  const qty   = parseInt(document.getElementById('c_qty').value) || 1;
+  const ship  = parseFloat(document.getElementById('c_ship').value) || 0;
+  const catKey= document.getElementById('c_cat').value;
+  const box   = document.getElementById('resultBox');
+
+  if(!price || !rate){
+    box.className = 'result-box empty-state';
+    box.innerHTML = 'Lütfen <b>fiyat</b> ve <b>kur</b> alanlarını doldur.';
+    return;
+  }
+
+  const cat = CUSTOMS_RATES[catKey];
+  const usdTotal = (price * qty) + ship;
+  const baseTL = usdTotal * rate;
+  const customsTL = baseTL * (cat.customs/100);
+  const otvTL = baseTL * (cat.extra/100);
+  const vatBaseTL = baseTL + customsTL + otvTL;
+  const vatTL = vatBaseTL * (cat.vat/100);
+  const totalTL = vatBaseTL + vatTL + HANDLING_FEE_TL;
+  const unitTL = totalTL / qty;
+
+  box.className = 'result-box';
+  box.innerHTML = `
+    <div class="breakdown-row"><span>Ürün + kargo bedeli (${qty} adet)</span><b>${usdTotal.toFixed(2)} $</b></div>
+    <div class="breakdown-row"><span>TL karşılığı</span><b>${baseTL.toFixed(2)} TL</b></div>
+    <div class="breakdown-row"><span>Gümrük vergisi (${cat.label}, %${cat.customs})</span><b>${customsTL.toFixed(2)} TL</b></div>
+    ${cat.extra ? `<div class="breakdown-row"><span>ÖTV (%${cat.extra})</span><b>${otvTL.toFixed(2)} TL</b></div>` : ''}
+    <div class="breakdown-row"><span>KDV (%${cat.vat})</span><b>${vatTL.toFixed(2)} TL</b></div>
+    <div class="breakdown-row"><span>Ardiye / evrak (tahmini)</span><b>${HANDLING_FEE_TL.toFixed(2)} TL</b></div>
+    <div class="breakdown-row total">
+      <span>Kapı Teslim Toplam Maliyet</span>
+      <span>${totalTL.toFixed(2)} TL</span>
+    </div>
+    <div style="font-size:11.5px;color:var(--text-faint);margin-top:6px;">Birim başına: ${unitTL.toFixed(2)} TL · Bu hesaplama tahminidir, resmi gümrük tarifesi yerine geçmez.</div>
+  `;
+});
+
+/* ============================================================
+   LISTING OPTİMİZE ET — Jungle Scout "Listing Grader" + "Keyword Scout"
+   mantığının kural-tabanlı, masrafsız uyarlaması.
+   ============================================================ */
+const TR_STOPWORDS = new Set(['ve','ile','için','bir','bu','şu','o','çok','en','de','da','ama','gibi','ki','mi','mu','the','and','for']);
+
+const KEYWORD_POOLS = {
+  tekstil:   ['yeni sezon', 'büyük beden', 'günlük kullanım', 'rahat kalıp', 'trend model'],
+  elektronik:['orijinal ürün', 'garantili', 'hızlı kargo', '2026 model', 'taşınabilir'],
+  ev:        ['dekoratif', 'hediyelik', 'pratik kullanım', 'şık tasarım', 'ekonomik'],
+  kozmetik:  ['doğal içerik', 'hassas cilt', 'vegan', 'günlük bakım', 'kalıcı'],
+  aksesuar:  ['hediyelik', 'şık tasarım', 'günlük kullanım', 'hakiki', 'trend model'],
+  evcil:     ['evcil hayvan', 'kedi köpek', 'dayanıklı', 'pratik kullanım', 'güvenli']
+};
+
+const NUMBER_HINTS = {
+  tekstil:   '"36-40 Numara" ya da "S-M-L Beden"',
+  elektronik:'"2 Adet" ya da "10.000 mAh"',
+  ev:        '"3\'lü Set" ya da "45x45 cm"',
+  kozmetik:  '"50 ml" ya da "3\'lü Set"',
+  aksesuar:  '"1 Adet" ya da "20x15 cm"',
+  evcil:     '"1 kg" ya da "2\'li Set"'
+};
+
+// Türkçe uyumlu basit Title Case (İ/I noktalama sorununu tr-TR locale ile yönetir).
+function toTitleCaseTR(str){
+  return str.toLocaleLowerCase('tr-TR').replace(/(^|\s)\S/g, c => c.toLocaleUpperCase('tr-TR'));
+}
+
+function analyzeListing(title, desc, catKey){
+  const criteria = [];
+  let score = 0;
+  const pool = KEYWORD_POOLS[catKey] || KEYWORD_POOLS.tekstil;
+  const words = title.trim().split(/\s+/).filter(Boolean);
+  const lower = words.map(w=>w.toLowerCase());
+
+  // Uzatılmış başlık önerisi için: havuzdan başlıkta henüz geçmeyen 2 nitelik kelimesi seç
+  const unusedAttrs = pool.filter(p => !title.toLowerCase().includes(p.split(' ')[0])).slice(0,2);
+  const extendedTitle = `${title} ${unusedAttrs.join(' ')}`.trim();
+
+  // 1) Başlık uzunluğu (20 puan)
+  const len = title.length;
+  if(len >= 60 && len <= 120){ score += 20; criteria.push({status:'✅', txt:`Başlık uzunluğu iyi (<b>${len}</b> karakter, ideal aralıkta).`}); }
+  else if(len > 0 && len < 60){ score += 8; criteria.push({status:'⚠️', txt:`Başlık ${len} karakter — pazaryerlerinde genelde <b>60–120</b> karakter aralığı önerilir.`, fix:`Böyle dene: <i>"${escapeHtml(extendedTitle)}"</i>`}); }
+  else if(len > 120){ const trimmed = title.slice(0,117).replace(/\s\S*$/, '') + '…'; score += 8; criteria.push({status:'⚠️', txt:`Başlık ${len} karakter — <b>120</b>'yi geçmemesi önerilir, bazı yerlerde kırpılabilir.`, fix:`Böyle kısalt: <i>"${escapeHtml(trimmed)}"</i>`}); }
+  else { criteria.push({status:'❌', txt:'Başlık boş.', fix:'Önce bir ürün başlığı yaz, sonra tekrar analiz et.'}); }
+
+  // 2) Kelime sayısı (15 puan)
+  if(words.length >= 6 && words.length <= 14){ score += 15; criteria.push({status:'✅', txt:`Kelime sayısı uygun (<b>${words.length}</b> kelime).`}); }
+  else if(words.length > 0 && words.length < 6){ score += 5; criteria.push({status:'⚠️', txt:`${words.length} kelime — ideal aralık genelde <b>6–14</b> kelime.`, fix:`${unusedAttrs.length ? `"${escapeHtml(unusedAttrs.join('", "'))}" gibi nitelik kelimeleri ekleyerek uzatabilirsin.` : 'Ürünün rengi, malzemesi ya da kullanım alanını ekleyerek uzatabilirsin.'}`}); }
+  else if(words.length > 14){ score += 5; criteria.push({status:'⚠️', txt:`${words.length} kelime — çok uzun, arama motorunda önemli kelimeler geride kalabilir.`, fix:'En önemli 8-10 kelimeyi başa al, geri kalanı açıklamaya taşı.'}); }
+
+  // 3) Sayı/ölçü belirtme (15 puan)
+  if(/\d/.test(title)){ score += 15; criteria.push({status:'✅', txt:'Başlıkta sayı/ölçü var (adet, cm, ml gibi) — arama filtrelerinde avantaj sağlar.'}); }
+  else { criteria.push({status:'⚠️', txt:'Başlıkta sayı/ölçü yok — varsa (adet, boy, hacim vb.) eklemeyi düşün.', fix:`Başlığın sonuna ${NUMBER_HINTS[catKey] || NUMBER_HINTS.tekstil} gibi bir ifade eklemeyi dene.`}); }
+
+  // 4) Tekrarlayan kelime kontrolü (15 puan)
+  const dupCount = lower.length - new Set(lower).size;
+  if(dupCount === 0){ score += 15; criteria.push({status:'✅', txt:'Tekrarlayan kelime yok — spam riski düşük.'}); }
+  else {
+    score += 3;
+    const seen = new Set();
+    const deduped = words.filter(w=>{ const k=w.toLowerCase(); if(seen.has(k)) return false; seen.add(k); return true; }).join(' ');
+    criteria.push({status:'⚠️', txt:`${dupCount} tekrarlayan kelime var — pazaryerleri bunu spam olarak algılayabilir.`, fix:`Tekrarsız hâli: <i>"${escapeHtml(deduped)}"</i>`});
+  }
+
+  // 5) Büyük harf kullanımı (15 puan)
+  const isAllCaps = title === title.toUpperCase() && /[A-ZÇĞİÖŞÜ]/.test(title);
+  if(!isAllCaps){ score += 15; criteria.push({status:'✅', txt:'Büyük/küçük harf kullanımı normal.'}); }
+  else { criteria.push({status:'❌', txt:'Başlık TAMAMEN BÜYÜK HARF — birçok pazaryeri politikası buna izin vermiyor.', fix:`Böyle yaz: <i>"${escapeHtml(toTitleCaseTR(title))}"</i>`}); }
+
+  // 6) Açıklama (20 puan)
+  if(desc && desc.trim().length >= 50){ score += 20; criteria.push({status:'✅', txt:`Açıklama yeterli uzunlukta (<b>${desc.trim().length}</b> karakter).`}); }
+  else if(desc && desc.trim().length > 0){ score += 8; criteria.push({status:'⚠️', txt:'Açıklama var ama kısa — malzeme, ölçü, kullanım alanını ekle.', fix:'Şu şablonu doldurabilirsin: "Malzeme: ... | Ölçüler: ... | Kullanım Alanı: ... | Paket İçeriği: ..."'}); }
+  else { criteria.push({status:'⚠️', txt:'Açıklama girilmedi — dolu bir açıklama arama/dönüşüm oranını iyileştirebilir.', fix:'Şu şablonla başlayabilirsin: "Malzeme: ... | Ölçüler: ... | Kullanım Alanı: ... | Paket İçeriği: ..."'}); }
+
+  // Anahtar kelime önerileri
+  const coreWords = [...new Set(lower)].filter(w => !TR_STOPWORDS.has(w) && w.length >= 3).slice(0,3);
+  const suggestions = [];
+  coreWords.forEach(cw=>{
+    pool.forEach(attr=>{
+      if(suggestions.length < 10) suggestions.push(`${cw} ${attr}`);
+    });
+  });
+
+  // Tam, kullanıma hazır öneri — ağ gerektirmez, her zaman çalışır.
+  // AI özelliği çalışmazsa (bazı ortamlarda dış istekler engelleniyor) diye güvenilir bir yedek.
+  let fullTitle = words.filter((w,i)=>lower.indexOf(w.toLowerCase())===i).join(' '); // tekrarsız
+  if(isAllCaps) fullTitle = toTitleCaseTR(fullTitle);
+  const extraAttrs = pool.filter(p => !fullTitle.toLowerCase().includes(p.split(' ')[0]));
+  for(const attr of extraAttrs){ if(fullTitle.length >= 95) break; fullTitle += ' ' + attr; }
+  if(!/\d/.test(fullTitle)){
+    const hint = (NUMBER_HINTS[catKey] || NUMBER_HINTS.tekstil).split(' ya da ')[0].replace(/"/g,'');
+    fullTitle += ' ' + hint;
+  }
+  fullTitle = fullTitle.slice(0,120);
+
+  const descTemplates = {
+    tekstil:   `${title || 'Ürünümüz'} kaliteli kumaşından üretilmiştir. Rahat kalıbı ve şık tasarımıyla günlük kullanıma uygundur. Beden seçeneklerini ürün sayfasındaki tablodan kontrol edebilirsiniz. Kolay bakım gerektirir, uzun ömürlü kullanım sunar.`,
+    elektronik:`${title || 'Ürünümüz'} günlük kullanım için pratik bir çözümdür. Kutu içeriğinde ürün ve kullanım kılavuzu bulunur. Dayanıklılığı ve enerji verimliliği ön planda tutulmuştur. Garanti ve teknik detaylar için satıcıyla iletişime geçebilirsiniz.`,
+    ev:        `${title || 'Ürünümüz'} eviniz için hem fonksiyonel hem şık bir çözüm sunar. Kolay temizlenebilir yapısı ile uzun süre kullanılabilir. Farklı dekorasyon tarzlarına uyum sağlar. Ölçüler ürün görsellerinde belirtilmiştir.`,
+    kozmetik:  `${title || 'Ürünümüz'} günlük bakım rutininize kolayca ekleyebileceğiniz bir üründür. İçerik ve kullanım talimatları ambalaj üzerinde yer alır. Hassas ciltler için kullanmadan önce küçük bir alanda test edilmesi önerilir.`,
+    aksesuar:  `${title || 'Ürünümüz'} günlük kombinlerinize şıklık katacak bir aksesuardır. Dayanıklı malzemesiyle uzun süre kullanılabilir, hediye olarak da tercih edilebilir. Ölçüler ürün görsellerinde yer almaktadır.`,
+    evcil:     `${title || 'Ürünümüz'}, evcil dostunuzun günlük ihtiyaçları için pratik bir çözümdür. Dayanıklı ve güvenli malzemeden üretilmiştir. Kullanım öncesi ürün açıklamasındaki ölçü/kapasite bilgisini kontrol etmenizi öneririz.`
+  };
+  const fullDescription = descTemplates[catKey] || descTemplates.tekstil;
+
+  return {score, criteria, suggestions, fullTitle, fullDescription};
+}
+
+document.getElementById('lstAnalyzeBtn').addEventListener('click', ()=>{
+  const title = document.getElementById('lst_title').value.trim();
+  const desc = document.getElementById('lst_desc').value;
+  const catKey = document.getElementById('lst_cat').value;
+  const box = document.getElementById('lstResultBox');
+
+  if(!title){
+    box.className = 'result-box empty-state';
+    box.innerHTML = 'Lütfen önce bir <b>ürün başlığı</b> gir.';
+    return;
+  }
+
+  const {score, criteria, fullTitle, fullDescription} = analyzeListing(title, desc, catKey);
+  const scoreColor = score>=75 ? 'var(--green)' : score>=50 ? 'var(--amber)' : 'var(--red)';
+
+  box.className = 'result-box';
+  box.innerHTML = `
+    <div class="lst-score-circle" style="border-color:${scoreColor};">
+      <div class="num" style="color:${scoreColor};">${score}</div>
+      <div class="den">/ 100</div>
+    </div>
+    ${criteria.map(c=>`<div class="lst-criteria-row"><span class="status">${c.status}</span><span class="txt">${c.txt}${c.fix ? `<br><span style="color:var(--green);font-weight:600;">✍️ Öneri: ${c.fix}</span>` : ''}</span></div>`).join('')}
+    <div style="font-size:10.5px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.04em;font-weight:700;margin:18px 0 8px;">✍️ Hazır Başlık Önerisi (tıkla, kopyalanır — ağsız, her zaman çalışır)</div>
+    <div class="kw-chip" id="lstFullTitle" style="cursor:pointer;line-height:1.5;">${escapeHtml(fullTitle)}</div>
+    <div style="font-size:10.5px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.04em;font-weight:700;margin:14px 0 8px;">📝 Hazır Açıklama Şablonu (tıkla, kopyalanır)</div>
+    <div class="kw-chip" id="lstFullDesc" style="cursor:pointer;line-height:1.6;white-space:pre-wrap;">${escapeHtml(fullDescription)}</div>
+  `;
+
+  const titleChip = document.getElementById('lstFullTitle');
+  titleChip.addEventListener('click', ()=>{
+    if(navigator.clipboard) navigator.clipboard.writeText(fullTitle);
+    titleChip.style.borderColor = 'var(--green)'; titleChip.style.color = 'var(--green)';
+  });
+  const descChip = document.getElementById('lstFullDesc');
+  descChip.addEventListener('click', ()=>{
+    if(navigator.clipboard) navigator.clipboard.writeText(fullDescription);
+    descChip.style.borderColor = 'var(--green)';
+  });
+});
+
+/* ============================================================
+   İKİ BAŞLIĞI KARŞILAŞTIR (A/B) — mevcut kural-tabanlı analyzeListing()
+   motorunu iki kez çalıştırıp yan yana kıyaslar. Ağ gerektirmez, her
+   ortamda çalışır (AI özelliğinin aksine).
+   ============================================================ */
+document.getElementById('abCompareBtn').addEventListener('click', ()=>{
+  const titleA = document.getElementById('ab_titleA').value.trim();
+  const titleB = document.getElementById('ab_titleB').value.trim();
+  const catKey = document.getElementById('lst_cat').value;
+  const box = document.getElementById('abResultBox');
+
+  if(!titleA || !titleB){
+    box.className = 'result-box empty-state';
+    box.innerHTML = 'Lütfen her iki başlığı da gir.';
+    return;
+  }
+
+  const resA = analyzeListing(titleA, '', catKey);
+  const resB = analyzeListing(titleB, '', catKey);
+  const winner = resA.score === resB.score ? null : (resA.score > resB.score ? 'A' : 'B');
+  const better = winner === 'B' ? resB : resA; // eşitse A'yı temel al
+  const recommended = better.fullTitle;
+
+  const renderSide = (label, title, res, isWinner) => `
+    <div style="flex:1;min-width:220px;background:var(--bg);border:1px solid ${isWinner?'var(--green)':'var(--border)'};border-radius:10px;padding:14px 16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:12px;font-weight:700;color:var(--text-dim);">Başlık ${label}${isWinner?' 🏆':''}</span>
+        <span style="font-size:18px;font-weight:800;color:${res.score>=75?'var(--green)':res.score>=50?'var(--amber)':'var(--red)'};">${res.score}/100</span>
+      </div>
+      <div style="font-size:12px;color:var(--text-faint);margin-bottom:10px;line-height:1.4;">"${escapeHtml(title)}"</div>
+      ${res.criteria.map(c=>`<div style="font-size:11px;color:var(--text-dim);padding:3px 0;">${c.status} ${c.txt.replace(/<[^>]+>/g,'')}</div>`).join('')}
+    </div>`;
+
+  box.className = 'result-box';
+  box.innerHTML = `
+    <div style="background:var(--green-soft);border:1px solid rgba(16,185,129,.35);border-radius:10px;padding:14px 16px;margin-bottom:16px;">
+      <div style="font-size:11px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.04em;font-weight:700;margin-bottom:6px;">✅ Sonuç: Bunu Kullan</div>
+      <div id="abFinalTitle" style="font-size:14px;font-weight:700;color:var(--text);cursor:pointer;line-height:1.5;">${escapeHtml(recommended)}</div>
+      <div style="font-size:10.5px;color:var(--text-faint);margin-top:6px;">👆 tıkla, kopyalanır · ${better.score}/100 puanlık taban (${winner ? 'Başlık '+winner : 'Başlık A'}) alınıp kalan sorunlar otomatik düzeltildi</div>
+    </div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;">
+      ${renderSide('A', titleA, resA, winner==='A')}
+      ${renderSide('B', titleB, resB, winner==='B')}
+    </div>
+    <div style="text-align:center;margin-top:14px;font-size:12.5px;color:var(--text-dim);">
+      ${winner ? `🏆 Girdiğin ikisi arasında <b>Başlık ${winner}</b> daha güçlü (${Math.abs(resA.score-resB.score)} puan fark) — ama yukarıdaki "Bunu Kullan" satırı, ikisinden de daha iyi, sorunları giderilmiş hâli.` : '🤝 İkisi de eşit puanda — ama yukarıdaki "Bunu Kullan" satırı ikisinden de daha güçlü, sorunları giderilmiş hâli.'}
+    </div>`;
+
+  const finalEl = document.getElementById('abFinalTitle');
+  finalEl.addEventListener('click', ()=>{
+    if(navigator.clipboard) navigator.clipboard.writeText(recommended);
+    finalEl.style.color = 'var(--green)';
+  });
+});
+
+
+/* ============================================================
+   FİYAT KARŞILAŞTIR — gerçek, çoklu-proxy tabanlı canlı arama denemesi.
+   Aynı fetchViaProxies altyapısını kullanır. Başarısız olan platformlar
+   için her zaman doğrudan tıklanabilir canlı arama linki sunar.
+   ============================================================ */
+document.getElementById('pc_image').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  const box = document.getElementById('pc_imagePreview');
+  if(!file){ box.innerHTML=''; return; }
+  const url = URL.createObjectURL(file);
+  box.innerHTML = `<img src="${url}" style="max-width:120px;max-height:120px;border-radius:8px;border:1px solid var(--border);" />`;
+});
+
+function extractPricesFromHtml(html){
+  const matches = [...html.matchAll(/(\d{2,5}(?:[.,]\d{2})?)\s?TL/g)].map(m=>parseFloat(m[1].replace(',', '.')));
+  const plausible = matches.filter(v => v > 20 && v < 50000);
+  if(plausible.length < 3) return null;
+  plausible.sort((a,b)=>a-b);
+  return { value: plausible[Math.floor(plausible.length/2)], currency:'TL' };
+}
+
+// Global platformlar genelde $ gösterir — ayrı bir desen dener.
+function extractDollarPricesFromHtml(html){
+  const matches = [...html.matchAll(/\$\s?(\d{1,4}(?:\.\d{1,2})?)/g)].map(m=>parseFloat(m[1]));
+  const plausible = matches.filter(v => v > 0.3 && v < 5000);
+  if(plausible.length < 3) return null;
+  plausible.sort((a,b)=>a-b);
+  return { value: plausible[Math.floor(plausible.length/2)], currency:'$' };
+}
+
+// "Kendin bak" butonunun GERÇEK ürüne (arama sonucu değil) gidebilmesi için:
+// fiyat metninin geçtiği <a> etiketini (veya markdown [metin](link) — jina.ai
+// bunu döndürür) bulup href'ini döndürür. Bulamazsa productUrl:null döner,
+// bu durumda arayüz dürüstçe "arama sonuçları" der, "ürünü gör" demez.
+function extractPriceWithLink(html, baseUrl, isDollar){
+  const pricePattern = isDollar ? /\$\s?(\d{1,4}(?:\.\d{1,2})?)/ : /(\d{2,5}(?:[.,]\d{2})?)\s?TL/;
+  const parseVal = s => isDollar ? parseFloat(s) : parseFloat(s.replace(',', '.'));
+  const [lo, hi] = isDollar ? [0.3, 5000] : [20, 50000];
+
+  // 1) Gerçek HTML olarak parse edip <a> içindeki fiyatı ve href'ini eşleştirmeyi dene
+  try{
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const anchors = [...doc.querySelectorAll('a[href]')];
+    for(const a of anchors){
+      const m = (a.textContent || '').match(pricePattern);
+      if(!m) continue;
+      const val = parseVal(m[1]);
+      if(val <= lo || val >= hi) continue;
+      let href = a.getAttribute('href');
+      try{ href = new URL(href, baseUrl).href; }catch(e){ continue; }
+      if(!/^https?:\/\//.test(href)) continue;
+      return { value: val, productUrl: href };
+    }
+  }catch(e){ /* HTML değilse (örn. jina.ai markdown metni) sessizce geç */ }
+
+  // 2) Markdown link deseni [metin](url) — jina.ai Reader çıktısı böyle döner
+  const mdLinks = [...html.matchAll(/\[([^\]]{2,160})\]\((https?:\/\/[^\s\)]+)\)/g)];
+  for(const m2 of mdLinks){
+    const m = m2[1].match(pricePattern);
+    if(!m) continue;
+    const val = parseVal(m[1]);
+    if(val <= lo || val >= hi) continue;
+    return { value: val, productUrl: m2[2] };
+  }
+
+  // 3) Hiç link eşleşmedi — sadece fiyatı (medyan) döndür, link yok
+  const generic = isDollar ? extractDollarPricesFromHtml(html) : extractPricesFromHtml(html);
+  return generic ? { value: generic.value, productUrl: null } : null;
+}
+
+async function extractTitleFromUrl(url){
+  const html = await fetchViaProxies(url);
+  if(!html) return null;
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  return doc.querySelector('meta[property="og:title"]')?.content || doc.querySelector('title')?.textContent || null;
+}
+
+// Yerli pazaryerleri
+const PC_PLATFORMS = [
+  { key:'trendyol', name:'Trendyol', icon:'🟠', searchUrl:q=>`https://www.trendyol.com/sr?q=${q}` },
+  { key:'hepsiburada', name:'Hepsiburada', icon:'🟧', searchUrl:q=>`https://www.hepsiburada.com/ara?q=${q}` },
+  { key:'amazon', name:'Amazon TR', icon:'🟨', searchUrl:q=>`https://www.amazon.com.tr/s?k=${q}` },
+  { key:'n11', name:'N11', icon:'🟣', searchUrl:q=>`https://www.n11.com/arama?q=${q}` }
+];
+// Global platformlar — Türkiye'de bulunamasa bile en azından yurt dışı fiyatı görebilesin diye.
+const PC_GLOBAL_PLATFORMS = [
+  { key:'aliexpress', name:'AliExpress', icon:'🟦', searchUrl:q=>`https://www.aliexpress.com/wholesale?SearchText=${q}`, global:true },
+  { key:'alibaba', name:'Alibaba', icon:'🟥', searchUrl:q=>`https://www.alibaba.com/trade/search?SearchText=${q}`, global:true }
+];
+
+function renderPcRow(p, state, priceObj, url, isDirect){
+  const el = document.getElementById(`pcRow-${p.key}`);
+  if(!el) return;
+  const myPrice = parseFloat(document.getElementById('pc_myprice').value) || null;
+  let priceHtml, diffHtml = '', statusIcon = '🔄';
+  let linkUrl = url, linkLabel = 'Arama sonuçlarına bak ↗';
+
+  if(state === 'checking'){
+    priceHtml = `<span class="pc-checking">aranıyor…</span>`;
+  } else if(state === 'fail'){
+    statusIcon = '⚪';
+    priceHtml = `<span class="pc-price na">otomatik alınamadı</span>`;
+    if(isDirect) linkLabel = 'Ürünü gör (fiyat alınamadı) ↗';
+  } else if(state === 'ok'){
+    const { value, currency, productUrl } = priceObj;
+    if(productUrl){ linkUrl = productUrl; linkLabel = 'Ürünü gör ↗'; }
+    // Karşılaştırma için $ fiyatları canlı kurla TL'ye çevir (kur yoksa sadece $ göster, kıyaslama yapma).
+    const priceInTL = currency === 'TL' ? value : (liveUsdTryRate ? value * liveUsdTryRate : null);
+    const cheaper = myPrice && priceInTL != null && priceInTL < myPrice;
+    const pricier = myPrice && priceInTL != null && priceInTL > myPrice;
+    statusIcon = cheaper ? '🔴' : pricier ? '🟢' : '⚪';
+    const displayPrice = currency === 'TL' ? `~${value.toFixed(0)} TL` : `~$${value.toFixed(2)}${priceInTL ? ` (~${priceInTL.toFixed(0)} TL)` : ''}`;
+    priceHtml = `<span class="pc-price ${cheaper?'cheaper':pricier?'pricier':''}">${displayPrice}</span>`;
+    if(myPrice && priceInTL != null){
+      const diff = priceInTL - myPrice;
+      diffHtml = `<span class="pc-diff">${diff<0 ? `senden ${Math.abs(diff).toFixed(0)} TL ucuz` : diff>0 ? `senden ${diff.toFixed(0)} TL pahalı` : 'aynı seviyede'}</span>`;
+    } else if(currency === '$' && !liveUsdTryRate){
+      diffHtml = `<span class="pc-diff">TL kıyası için kur gerekli</span>`;
+    }
+  }
+
+  el.innerHTML = `
+    <span class="pc-status">${statusIcon}</span>
+    <span class="pc-platform">${p.icon} ${p.name}</span>
+    ${priceHtml}
+    ${diffHtml}
+    <a class="pc-link" href="${linkUrl}" target="_blank" rel="noopener">${linkLabel}</a>
+  `;
+}
+
+// Yedek kaynak: site doğrudan başarısız olursa, DuckDuckGo'nun (JS gerektirmeyen, hafif)
+// HTML sonuç sayfasında "site:platform.com ürün adı" araması yapıp snippet'lerdeki
+// fiyatları dener. DDG botlara Trendyol/Amazon kadar agresif davranmıyor.
+async function checkPlatformViaDDG(p, query){
+  const siteMap = { trendyol:'trendyol.com', hepsiburada:'hepsiburada.com', amazon:'amazon.com.tr', n11:'n11.com', aliexpress:'aliexpress.com', alibaba:'alibaba.com' };
+  const site = siteMap[p.key];
+  if(!site) return null;
+  const ddgUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent('site:' + site + ' ' + query + ' fiyat')}`;
+  try{
+    const html = await fetchViaProxies(ddgUrl);
+    if(!html) return null;
+    return p.global ? extractDollarPricesFromHtml(html) : extractPricesFromHtml(html);
+  }catch(e){ return null; }
+}
+
+// Arama sonuç sayfasının ham HTML'inden GERÇEK bir ürün detay linki çıkarmaya çalışır
+// (genel arama sayfası değil, doğrudan ürüne giden link). Sorgudaki kelimelerden en az
+// birini içeren linke öncelik verir — böylece "kendin bak" alakasız bir ürüne değil,
+// aranan ürüne en yakın sonuca yönlendirir.
+const PRODUCT_LINK_PATTERNS = {
+  trendyol: /-p-\d+/,
+  hepsiburada: /-p-HBC/i,
+  amazon: /\/dp\/[A-Z0-9]+/i,
+  n11: /\/urun\//i,
+  aliexpress: /\/item\//i,
+  alibaba: /\/product-detail\//i
+};
+const PLATFORM_DOMAINS = {
+  trendyol: 'https://www.trendyol.com',
+  hepsiburada: 'https://www.hepsiburada.com',
+  amazon: 'https://www.amazon.com.tr',
+  n11: 'https://www.n11.com',
+  aliexpress: 'https://www.aliexpress.com',
+  alibaba: 'https://www.alibaba.com'
+};
+
+function resolveUrl(href, key){
+  if(!href) return null;
+  if(href.startsWith('http')) return href;
+  if(href.startsWith('//')) return 'https:' + href;
+  if(href.startsWith('/')) return PLATFORM_DOMAINS[key] + href;
+  return null;
+}
+
+function extractFirstProductLink(html, key, query){
+  const pattern = PRODUCT_LINK_PATTERNS[key];
+  if(!pattern) return null;
+  try{
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const anchors = [...doc.querySelectorAll('a[href]')].filter(a => pattern.test(a.getAttribute('href') || ''));
+    if(anchors.length === 0) return null;
+
+    const queryWords = query.toLowerCase().split(/\s+/).filter(w => w.length >= 3);
+    // Önce: link metninde (veya içindeki img alt'ında) sorgu kelimelerinden biri geçen ilk sonuç.
+    const relevant = anchors.find(a => {
+      const text = ((a.textContent || '') + ' ' + (a.querySelector('img')?.getAttribute('alt') || '')).toLowerCase();
+      return queryWords.some(w => text.includes(w));
+    });
+    const chosen = relevant || anchors[0];
+    return resolveUrl(chosen.getAttribute('href'), key);
+  }catch(e){ return null; }
+}
+
+async function checkPlatform(p, query){
+  const searchUrl = p.searchUrl(encodeURIComponent(query));
+  renderPcRow(p, 'checking', null, searchUrl);
+  let directUrl = null;
+  try{
+    const html = await fetchViaProxies(searchUrl);
+    let priceObj = html ? (p.global ? extractDollarPricesFromHtml(html) : extractPricesFromHtml(html)) : null;
+    if(html) directUrl = extractFirstProductLink(html, p.key, query);
+
+    if(priceObj == null){
+      // Doğrudan site başarısız oldu — DuckDuckGo üzerinden ikinci bir deneme yap.
+      renderPcRow(p, 'checking', null, directUrl || searchUrl);
+      priceObj = await checkPlatformViaDDG(p, query);
+    }
+
+    if(priceObj == null) throw new Error('fiyat yakalanamadı');
+    if(directUrl) priceObj.productUrl = directUrl;
+    renderPcRow(p, 'ok', priceObj, searchUrl);
+    return {platform:p.name, priceObj};
+  }catch(e){
+    renderPcRow(p, 'fail', null, directUrl || searchUrl, !!directUrl);
+    return {platform:p.name, priceObj:null};
+  }
+}
+
+document.getElementById('pcAnalyzeBtn').addEventListener('click', async ()=>{
+  const rawQuery = document.getElementById('pc_query').value.trim();
+  const myPrice = parseFloat(document.getElementById('pc_myprice').value) || null;
+  const box = document.getElementById('pcResultBox');
+  const btn = document.getElementById('pcAnalyzeBtn');
+
+  if(!rawQuery){ box.className='result-box empty-state'; box.innerHTML='Önce bir ürün adı ya da link gir.'; return; }
+
+  btn.disabled = true;
+  btn.textContent = '🔄 Aranıyor…';
+  box.className = 'result-box';
+  box.innerHTML = `<div style="font-size:12px;color:var(--text-faint);margin-bottom:10px;" id="pcStatusLine">Hazırlanıyor…</div>` +
+    `<div style="font-size:10.5px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.04em;font-weight:700;margin:6px 0;">🇹🇷 Türkiye</div>` +
+    PC_PLATFORMS.map(p=>`<div class="pc-row" id="pcRow-${p.key}"><span class="pc-status">🔄</span><span class="pc-platform">${p.icon} ${p.name}</span><span class="pc-checking">bekliyor…</span></div>`).join('') +
+    `<div style="font-size:10.5px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.04em;font-weight:700;margin:14px 0 6px;">🌍 Global (Türkiye'de bulunamazsa referans)</div>` +
+    PC_GLOBAL_PLATFORMS.map(p=>`<div class="pc-row" id="pcRow-${p.key}"><span class="pc-status">🔄</span><span class="pc-platform">${p.icon} ${p.name}</span><span class="pc-checking">bekliyor…</span></div>`).join('');
+
+  let query = rawQuery;
+  if(/^https?:\/\//i.test(rawQuery)){
+    document.getElementById('pcStatusLine').textContent = 'Linkten ürün adı çıkarılıyor…';
+    const extracted = await extractTitleFromUrl(rawQuery);
+    if(extracted){ query = extracted; document.getElementById('pcStatusLine').textContent = `Aranan: "${extracted}"`; }
+    else { document.getElementById('pcStatusLine').textContent = 'Linkten başlık çıkarılamadı, linkin kendisiyle aranıyor…'; }
+  } else {
+    document.getElementById('pcStatusLine').textContent = `Aranan: "${query}"`;
+  }
+
+  const allPlatforms = [...PC_PLATFORMS, ...PC_GLOBAL_PLATFORMS];
+  const results = await Promise.all(allPlatforms.map(p=>checkPlatform(p, query)));
+
+  const cheaperOnes = results.filter(r => {
+    if(!r.priceObj || !myPrice) return false;
+    const tl = r.priceObj.currency === 'TL' ? r.priceObj.value : (liveUsdTryRate ? r.priceObj.value * liveUsdTryRate : null);
+    return tl != null && tl < myPrice;
+  });
+  const statusLine = document.getElementById('pcStatusLine');
+  if(myPrice && cheaperOnes.length > 0){
+    const names = cheaperOnes.map(r=>{
+      const tl = r.priceObj.currency === 'TL' ? r.priceObj.value : r.priceObj.value * liveUsdTryRate;
+      return `${r.platform} (~${tl.toFixed(0)} TL)`;
+    }).join(', ');
+    const alert = document.createElement('div');
+    alert.className = 'pc-alert warn';
+    alert.innerHTML = `⚠️ Seni daha ucuza satan bulundu: <b>${names}</b>. Fiyatını gözden geçirmeyi düşünebilirsin.`;
+    statusLine.insertAdjacentElement('afterend', alert);
+  } else if(myPrice && results.some(r=>r.priceObj!=null)){
+    const alert = document.createElement('div');
+    alert.className = 'pc-alert ok';
+    alert.innerHTML = `✅ Otomatik yakalanan fiyatlar arasında senden ucuz satan bulunamadı.`;
+    statusLine.insertAdjacentElement('afterend', alert);
+  }
+  if(results.every(r=>r.priceObj==null)){
+    const alert = document.createElement('div');
+    alert.className = 'pc-alert warn';
+    alert.innerHTML = `⚪ Hiçbir platformdan otomatik fiyat yakalanamadı — bu, dış isteklerin engellendiği (Claude önizlemesi) ya da sitelerin JS ile yüklendiği anlamına gelebilir. Yukarıdaki "Kendin bak" linklerine tıklayarak elle kontrol et.`;
+    statusLine.insertAdjacentElement('afterend', alert);
+  }
+
+  btn.disabled = false;
+  btn.textContent = '🔎 Canlı Fiyat Karşılaştır';
+});
+
+document.querySelectorAll('.modal-overlay').forEach(ov=>{
+  ov.addEventListener('click', e=>{ if(e.target === ov) ov.classList.remove('open'); });
+});
+</script>
+</body>
+</html>
